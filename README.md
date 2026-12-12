@@ -8,8 +8,9 @@ Open **`index.html`** — that's the whole site, in one file. Double-click the
 downloaded file, or serve it via GitHub Pages, and it runs in any modern
 browser.
 
-- **Sign in** with any username (plus an optional PIN to keep the profile
-  private on shared computers). Each profile keeps its own documents.
+- **Sign in** with an email and password — documents sync to your account and
+  follow you to any device (Firebase, free tier). Until you configure it, or
+  via "continue without an account", a local browser profile works instead.
 - **Home page** shows every document as a card: title, word count, last
   edited, and a preview. Click to open.
 - **Editor** with fonts, sizes, bold/italic/underline/strikethrough, text
@@ -23,10 +24,26 @@ browser.
 No server, no dependencies, no internet needed: the `.docx` reader and writer
 are built in (a minimal ZIP reader/writer + OOXML in vanilla JavaScript).
 
-Note on sign-in: this is a browser-local profile, not a server account —
-documents are stored in that browser (via localStorage), so they appear on
-the same browser/computer you used. Real cross-device accounts would require
-a backend server, which static hosting like GitHub Pages can't provide.
+Note on sign-in: cloud accounts use **Firebase** (email/password + Firestore).
+To enable it, create a project at [console.firebase.google.com](https://console.firebase.google.com),
+enable **Authentication → Email/Password** and a **Firestore** database, then
+paste the project's web config values into `FIREBASE_CONFIG` at the top of the
+script in `index.html`. Set Firestore rules so users can only touch their own
+documents:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/docs/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+Without a configured Firebase project the site falls back to browser-local
+profiles (username + optional PIN, stored in localStorage).
 
 ## Desktop version
 

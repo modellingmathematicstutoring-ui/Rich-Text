@@ -20,11 +20,13 @@
   .auth p.hint { margin: 0 0 20px; color: #7a8494; font-size: 13px; }
   .auth label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
   .auth input { width: 100%; border: 1px solid #cbd2d9; border-radius: 8px; padding: 10px 12px; font-size: 15px; }
-  .auth button { margin-top: 20px; width: 100%; background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 12px; font-size: 15px; cursor: pointer; }
-  .auth button:hover { background: #1a202c; }
+  .auth button.primary { margin-top: 20px; width: 100%; background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 12px; font-size: 15px; cursor: pointer; }
+  .auth button.primary:hover { background: #1a202c; }
   .auth .err { color: #c53030; font-size: 13px; min-height: 18px; margin-top: 10px; }
   .auth .mode { text-align: center; margin-top: 14px; font-size: 13px; color: #4a5568; }
   .auth .mode a { color: #2b6cb0; cursor: pointer; }
+  .auth .localnote { text-align: center; margin-top: 18px; font-size: 12px; color: #7a8494; }
+  .auth .localnote a { color: #2b6cb0; cursor: pointer; }
 
   .home-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
   .home-head h2 { font-size: 22px; margin: 0; flex: 1; }
@@ -41,6 +43,8 @@
   .card .del { position: absolute; top: 10px; right: 10px; border: 0; background: none; color: #a0aec0; font-size: 16px; cursor: pointer; }
   .card .del:hover { color: #c53030; }
   .empty { text-align: center; color: #7a8494; padding: 60px 0; }
+  .loading { text-align: center; color: #7a8494; padding: 60px 0; }
+  .banner { background: #fefcbf; color: #744210; font-size: 13px; padding: 8px 16px; text-align: center; }
 
   .editbar { display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 1px solid #dfe3e8; padding: 10px 16px; }
   .editbar button.back { background: none; border: 0; font-size: 14px; color: #2b6cb0; cursor: pointer; }
@@ -65,7 +69,13 @@
   <span class="user" id="whoami"></span>
   <button id="signout" class="hidden">Sign out</button>
 </header>
+<div class="banner hidden" id="banner"></div>
 <main id="app"></main>
+
+<!-- Firebase SDK (only used once you paste your config below) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
 /* ============================ CORE-START ============================ */
@@ -306,33 +316,108 @@ async function importDocxHtml(arrayBuffer) {
 
 /* ============================= CORE-END ============================= */
 
-/* ---------------------- data store (local) ------------------------- */
+/* ------------------------- Firebase setup --------------------------- */
+/* Paste the config values from your Firebase project here (they are
+   public identifiers, safe to commit). Until then the site runs in
+   local mode: profiles and documents stay in this browser. */
 
-const store = {
+const FIREBASE_CONFIG = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_AUTH_DOMAIN",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID",
+};
+
+const CLOUD_ENABLED = !Object.values(FIREBASE_CONFIG).some(v => v.startsWith("PASTE"));
+
+let db = null;
+let cloudUser = null;
+
+if (CLOUD_ENABLED) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.firestore();
+  firebase.auth().onAuthStateChanged(u => {
+    cloudUser = u;
+    route();
+  });
+}
+
+/* ---------------------- data layer (both modes) --------------------- */
+
+const localStore = {
   users() { try { return JSON.parse(localStorage.getItem("rtw-users") || "{}"); } catch (e) { return {}; } },
   saveUsers(u) { localStorage.setItem("rtw-users", JSON.stringify(u)); },
   sessionName() { return localStorage.getItem("rtw-session"); },
   setSession(name) { name ? localStorage.setItem("rtw-session", name) : localStorage.removeItem("rtw-session"); },
-  current() {
+  docs() {
     const name = this.sessionName();
     const users = this.users();
-    return name && users[name] ? { name, docs: users[name].docs } : null;
+    return name && users[name] ? users[name].docs : null;
+  },
+  persist(docs) {
+    const users = this.users();
+    users[this.sessionName()].docs = docs;
+    this.saveUsers(users);
   },
 };
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-function migrateOldDraft() {
-  const old = localStorage.getItem("rtw-doc");
-  if (!old) return;
-  localStorage.removeItem("rtw-doc");
-  const user = store.current();
-  if (user && Object.keys(user.docs).length === 0) {
-    const id = uid();
-    user.docs[id] = { id, title: "My first document", html: old, created: Date.now(), modified: Date.now() };
-    const users = store.users();
-    users[user.name].docs = user.docs;
-    store.saveUsers(users);
+function mode() {
+  return CLOUD_ENABLED && cloudUser ? "cloud" : "local";
+}
+
+function accountLabel() {
+  if (mode() === "cloud") return cloudUser.email + " · cloud";
+  const name = localStore.sessionName();
+  return name ? name + " · local" : "";
+}
+
+function allLocalDocs() {
+  const users = localStore.users();
+  return Object.values(users).flatMap(u => Object.values(u.docs || {}));
+}
+
+async function loadDocs() {
+  if (mode() === "cloud") {
+    const snap = await db.collection("users").doc(cloudUser.uid).collection("docs").get();
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+  const docs = localStore.docs() || {};
+  return Object.values(docs);
+}
+
+async function persistDoc(doc) {
+  if (mode() === "cloud") {
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(doc.id)
+      .set({ title: doc.title, html: doc.html, created: doc.created, modified: doc.modified }, { merge: true });
+  } else {
+    const docs = localStore.docs() || {};
+    docs[doc.id] = doc;
+    localStore.persist(docs);
+  }
+}
+
+async function removeDoc(id) {
+  if (mode() === "cloud") {
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(id).delete();
+  } else {
+    const docs = localStore.docs() || {};
+    delete docs[id];
+    localStore.persist(docs);
+  }
+}
+
+async function maybeMigrateLocalDocs() {
+  if (mode() !== "cloud") return;
+  const snap = await db.collection("users").doc(cloudUser.uid).collection("docs").limit(1).get();
+  if (!snap.empty) return;
+  const local = allLocalDocs();
+  if (!local.length) return;
+  if (!confirm(`Upload your ${local.length} document(s) from this browser to your account?`)) return;
+  for (const d of local) {
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(d.id)
+      .set({ title: d.title, html: d.html, created: d.created || Date.now(), modified: d.modified || Date.now() });
   }
 }
 
@@ -341,6 +426,7 @@ function migrateOldDraft() {
 const app = document.getElementById("app");
 const whoami = document.getElementById("whoami");
 const signoutBtn = document.getElementById("signout");
+const banner = document.getElementById("banner");
 
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -363,6 +449,21 @@ function fmtDate(ts) {
   return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+function authErrorMessage(code) {
+  const map = {
+    "auth/invalid-email": "That email address doesn't look right.",
+    "auth/missing-password": "Please enter a password.",
+    "auth/weak-password": "Password should be at least 6 characters.",
+    "auth/email-already-in-use": "An account with that email already exists — sign in instead.",
+    "auth/invalid-credential": "Wrong email or password.",
+    "auth/wrong-password": "Wrong email or password.",
+    "auth/user-not-found": "No account with that email — create one below.",
+    "auth/too-many-requests": "Too many attempts — try again in a minute.",
+    "auth/network-request-failed": "Network error — check your connection.",
+  };
+  return map[code] || "Something went wrong: " + code;
+}
+
 /* ----------------------------- auth view ---------------------------- */
 
 let authMode = "signin";
@@ -370,61 +471,93 @@ let authMode = "signin";
 function showAuth() {
   whoami.textContent = "";
   signoutBtn.classList.add("hidden");
+  if (!CLOUD_ENABLED) { showLocalAuth(); return; }
+
   app.innerHTML = `
     <div class="auth">
-      <h2>${authMode === "signin" ? "Sign in" : "Create your profile"}</h2>
-      <p class="hint">Your profile and documents are kept in this browser — nothing is sent anywhere.</p>
-      <label>Username</label>
-      <input id="auth-user" autocomplete="off" spellcheck="false">
-      <label> PIN (optional — keeps this profile private on shared computers)</label>
-      <input id="auth-pin" type="password" inputmode="numeric" maxlength="8">
-      <button id="auth-go">${authMode === "signin" ? "Sign in" : "Create profile"}</button>
+      <h2>${authMode === "signin" ? "Sign in" : "Create your account"}</h2>
+      <p class="hint">Your documents are saved to your account and follow you to any device.</p>
+      <label>Email</label>
+      <input id="auth-email" type="email" autocomplete="email" spellcheck="false">
+      <label>Password</label>
+      <input id="auth-pass" type="password">
+      <button class="primary" id="auth-go">${authMode === "signin" ? "Sign in" : "Create account"}</button>
       <div class="err" id="auth-err"></div>
       <div class="mode">${authMode === "signin"
-        ? `New here? <a id="auth-switch">Create a profile</a>`
-        : `Already have a profile? <a id="auth-switch">Sign in</a>`}</div>
+        ? `New here? <a id="auth-switch">Create an account</a>`
+        : `Already have an account? <a id="auth-switch">Sign in</a>`}</div>
+      <div class="localnote">or <a id="auth-local">continue without an account (this browser only)</a></div>
     </div>`;
   document.getElementById("auth-switch").onclick = () => {
     authMode = authMode === "signin" ? "signup" : "signin";
     showAuth();
   };
-  document.getElementById("auth-go").onclick = doAuth;
-  document.getElementById("auth-user").focus();
+  document.getElementById("auth-local").onclick = () => showLocalAuth();
+  document.getElementById("auth-go").onclick = async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const pass = document.getElementById("auth-pass").value;
+    const err = document.getElementById("auth-err");
+    err.textContent = "";
+    try {
+      if (authMode === "signin") await firebase.auth().signInWithEmailAndPassword(email, pass);
+      else await firebase.auth().createUserWithEmailAndPassword(email, pass);
+      await maybeMigrateLocalDocs();
+    } catch (e) {
+      err.textContent = authErrorMessage(e.code);
+    }
+  };
+  document.getElementById("auth-email").focus();
 }
 
-function doAuth() {
-  const name = document.getElementById("auth-user").value.trim();
-  const pin = document.getElementById("auth-pin").value.trim();
-  const err = document.getElementById("auth-err");
-  if (!name) { err.textContent = "Please enter a username."; return; }
-  const users = store.users();
-  if (authMode === "signin") {
-    if (!users[name]) { err.textContent = "No profile with that name here yet — create one below."; return; }
-    if (users[name].pin && users[name].pin !== pin) { err.textContent = "Wrong PIN."; return; }
-  } else {
-    if (users[name]) { err.textContent = "That profile already exists — sign in instead."; return; }
-    users[name] = { pin, docs: {} };
-  }
-  if (!users[name]) users[name] = { pin, docs: {} };
-  store.saveUsers(users);
-  store.setSession(name);
-  location.hash = "#/home";
-  route();
+function showLocalAuth() {
+  app.innerHTML = `
+    <div class="auth">
+      <h2>Local profile</h2>
+      <p class="hint">Documents stay in this browser only${CLOUD_ENABLED ? " — sign in above to keep them in the cloud" : ""}.</p>
+      <label>Username</label>
+      <input id="auth-user" autocomplete="off" spellcheck="false">
+      <label> PIN (optional — keeps this profile private on shared computers)</label>
+      <input id="auth-pin" type="password" inputmode="numeric" maxlength="8">
+      <button class="primary" id="auth-go">Use this profile</button>
+      <div class="err" id="auth-err"></div>
+      ${CLOUD_ENABLED ? '<div class="mode"><a id="auth-back">← Back to account sign-in</a></div>' : ""}
+    </div>`;
+  if (CLOUD_ENABLED) document.getElementById("auth-back").onclick = () => showAuth();
+  document.getElementById("auth-go").onclick = () => {
+    const name = document.getElementById("auth-user").value.trim();
+    const pin = document.getElementById("auth-pin").value.trim();
+    const err = document.getElementById("auth-err");
+    if (!name) { err.textContent = "Please enter a username."; return; }
+    const users = localStore.users();
+    if (users[name] && users[name].pin && users[name].pin !== pin) { err.textContent = "Wrong PIN."; return; }
+    if (!users[name]) users[name] = { pin, docs: {} };
+    localStore.saveUsers(users);
+    localStore.setSession(name);
+    route();
+  };
+  document.getElementById("auth-user").focus();
 }
 
 /* ----------------------------- home view ---------------------------- */
 
-function showHome() {
-  const user = store.current();
-  whoami.textContent = user.name;
+async function showHome() {
+  whoami.textContent = accountLabel();
   signoutBtn.classList.remove("hidden");
-  const docs = Object.values(user.docs).sort((a, b) => b.modified - a.modified);
+  app.innerHTML = '<div class="loading">Loading your documents…</div>';
+  let docs;
+  try {
+    docs = await loadDocs();
+  } catch (e) {
+    app.innerHTML = `<div class="empty">Couldn't load your documents: ${escapeHtml(e.message)}</div>`;
+    return;
+  }
+  docs.sort((a, b) => (b.modified || 0) - (a.modified || 0));
   const cards = docs.map(d => `
     <div class="card" onclick="location.hash='#/edit/${d.id}'">
       <button class="del" title="Delete document" data-del="${d.id}">✕</button>
-      <h3>${escapeHtml(d.title)}</h3>
-      <div class="meta">${wordCount(d.html)} words · edited ${fmtDate(d.modified)}</div>
-      <div class="preview">${escapeHtml(plainPreview(d.html, 90)) || "<i>Empty document</i>"}</div>
+      <h3>${escapeHtml(d.title || "Untitled")}</h3>
+      <div class="meta">${wordCount(d.html || "")} words · edited ${fmtDate(d.modified || Date.now())}</div>
+      <div class="preview">${escapeHtml(plainPreview(d.html || "", 90)) || "<i>Empty document</i>"}</div>
     </div>`).join("");
   app.innerHTML = `
     <div class="home-head">
@@ -435,11 +568,10 @@ function showHome() {
     </div>
     <div class="cards">${cards}</div>
     ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file.</div>'}`;
-  document.getElementById("new-btn").onclick = () => {
-    const id = uid();
-    user.docs[id] = { id, title: "Untitled", html: "<p><br></p>", created: Date.now(), modified: Date.now() };
-    persistDocs(user.docs);
-    location.hash = "#/edit/" + id;
+  document.getElementById("new-btn").onclick = async () => {
+    const doc = { id: uid(), title: "Untitled", html: "<p><br></p>", created: Date.now(), modified: Date.now() };
+    await persistDoc(doc);
+    location.hash = "#/edit/" + doc.id;
   };
   document.getElementById("import-btn").onclick = () => document.getElementById("import-file").click();
   document.getElementById("import-file").onchange = async e => {
@@ -447,36 +579,27 @@ function showHome() {
     if (!file) return;
     try {
       const html = await importDocxHtml(await file.arrayBuffer());
-      const id = uid();
-      user.docs[id] = {
-        id,
+      const doc = {
+        id: uid(),
         title: file.name.replace(/\.docx$/i, ""),
         html,
         created: Date.now(),
         modified: Date.now(),
       };
-      persistDocs(user.docs);
-      location.hash = "#/edit/" + id;
+      await persistDoc(doc);
+      location.hash = "#/edit/" + doc.id;
     } catch (err) {
       alert("Could not read that file as a Word document:\n" + err.message);
     }
   };
   app.querySelectorAll("[data-del]").forEach(btn => {
-    btn.onclick = ev => {
+    btn.onclick = async ev => {
       ev.stopPropagation();
-      const id = btn.dataset.del;
       if (!confirm("Delete this document permanently?")) return;
-      delete user.docs[id];
-      persistDocs(user.docs);
+      await removeDoc(btn.dataset.del);
       showHome();
     };
   });
-}
-
-function persistDocs(docs) {
-  const users = store.users();
-  users[store.sessionName()].docs = docs;
-  store.saveUsers(users);
 }
 
 /* ---------------------------- editor view --------------------------- */
@@ -509,17 +632,15 @@ const toolbarHtml = `
 let currentDocId = null;
 let autosaveTimer = null;
 
-function showEditor(docId) {
-  const user = store.current();
-  const doc = user.docs[docId];
-  if (!doc) { location.hash = "#/home"; return; }
+function showEditor(docId, docData) {
+  const doc = docData;
   currentDocId = docId;
-  whoami.textContent = user.name;
+  whoami.textContent = accountLabel();
   signoutBtn.classList.remove("hidden");
   app.innerHTML = `
     <div class="editbar">
       <button class="back" onclick="location.hash='#/home'">← Documents</button>
-      <input id="title" value="${escapeHtml(doc.title)}" spellcheck="false">
+      <input id="title" value="${escapeHtml(doc.title || "Untitled")}" spellcheck="false">
       <span id="savedot"></span>
       <button class="btn" id="save">⬇ Save .docx</button>
     </div>
@@ -528,22 +649,28 @@ function showEditor(docId) {
     <div id="status"></div>`;
   const editor = document.getElementById("editor");
   const savedot = document.getElementById("savedot");
-  editor.innerHTML = doc.html;
+  editor.innerHTML = doc.html || "<p><br></p>";
   document.execCommand("styleWithCSS", false, true);
 
-  const saveNow = () => {
-    const users = store.users();
-    const d = users[store.sessionName()].docs[currentDocId];
-    d.html = editor.innerHTML;
-    d.title = document.getElementById("title").value.trim() || "Untitled";
-    d.modified = Date.now();
-    store.saveUsers(users);
-    savedot.textContent = "Saved ✓";
+  const saveNow = async () => {
+    const fresh = {
+      id: currentDocId,
+      title: document.getElementById("title").value.trim() || "Untitled",
+      html: editor.innerHTML,
+      created: doc.created || Date.now(),
+      modified: Date.now(),
+    };
+    try {
+      await persistDoc(fresh);
+      savedot.textContent = mode() === "cloud" ? "Saved to cloud ✓" : "Saved ✓";
+    } catch (e) {
+      savedot.textContent = "Save failed — check connection";
+    }
   };
   const scheduleSave = () => {
     savedot.textContent = "Editing…";
     clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(saveNow, 500);
+    autosaveTimer = setTimeout(saveNow, mode() === "cloud" ? 900 : 500);
   };
   editor.addEventListener("input", scheduleSave);
   document.getElementById("title").addEventListener("input", scheduleSave);
@@ -578,7 +705,6 @@ function showEditor(docId) {
     scheduleSave();
   });
   document.getElementById("save").addEventListener("click", () => {
-    saveNow();
     const title = document.getElementById("title").value.trim() || "Untitled";
     const bytes = buildDocxBytes(collectModel(editor));
     const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
@@ -587,10 +713,12 @@ function showEditor(docId) {
     a.download = title.replace(/[\\/:*?"<>|]/g, "") + ".docx";
     a.click();
     URL.revokeObjectURL(a.href);
+    scheduleSave();
   });
   const updateStatus = () => {
     document.getElementById("status").textContent =
-      wordCount(editor.innerHTML) + " words · changes save automatically";
+      wordCount(editor.innerHTML) + " words · changes save automatically" +
+      (mode() === "cloud" ? " to your account" : "");
   };
   editor.addEventListener("input", updateStatus);
   updateStatus();
@@ -654,25 +782,37 @@ function collectModel(editor) {
 
 /* ------------------------------ routing ----------------------------- */
 
-signoutBtn.onclick = () => {
-  store.setSession(null);
+signoutBtn.onclick = async () => {
+  if (CLOUD_ENABLED && firebase.auth().currentUser) await firebase.auth().signOut();
+  localStore.setSession(null);
   location.hash = "#/home";
   route();
 };
 
-function route() {
+async function route() {
   clearTimeout(autosaveTimer);
-  const hash = location.hash || "#/home";
-  const user = store.current();
+  if (!CLOUD_ENABLED) {
+    banner.classList.add("hidden");
+  } else {
+    banner.classList.toggle("hidden", !!cloudUser);
+    if (!cloudUser) banner.textContent = "Running in local mode — create an account below to keep documents in the cloud.";
+  }
+  const user = cloudUser ? { kind: "cloud" } : (localStore.sessionName() ? { kind: "local" } : null);
   if (!user) { showAuth(); return; }
-  whoami.textContent = user.name;
-  if (hash.startsWith("#/edit/")) showEditor(hash.slice(7));
-  else showHome();
+  const hash = location.hash || "#/home";
+  if (hash.startsWith("#/edit/")) {
+    const id = hash.slice(7);
+    const docs = await loadDocs().catch(() => []);
+    const doc = docs.find(d => d.id === id);
+    if (!doc) { location.hash = "#/home"; return; }
+    showEditor(id, doc);
+  } else {
+    showHome();
+  }
 }
 
 window.addEventListener("hashchange", route);
-migrateOldDraft();
-route();
+if (!CLOUD_ENABLED) route();
 </script>
 </body>
 </html>
