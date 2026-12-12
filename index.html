@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich Text Writer</title>
+<style>
+  :root { --bar: #2d3748; --bg: #f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); }
+  header { background: var(--bar); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1; }
+  header button { background: #4a5568; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  header button:hover { background: #5a6a80; }
+  #filename { border: 0; border-radius: 6px; padding: 7px 10px; font-size: 13px; width: 170px; background: #1a202c; color: #fff; }
+  .toolbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .toolbar select, .toolbar input[type=color] { border: 1px solid #cbd2d9; border-radius: 6px; padding: 5px 6px; font-size: 13px; background: #fff; }
+  .toolbar button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; min-width: 34px; padding: 5px 9px; font-size: 14px; cursor: pointer; }
+  .toolbar button:hover { background: #edf0f3; }
+  .toolbar .sep { width: 1px; height: 24px; background: #dfe3e8; margin: 0 4px; }
+  #editor { background: #fff; max-width: 850px; margin: 24px auto; min-height: 65vh; padding: 48px 56px; border-radius: 10px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08); outline: none;
+            font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.45; }
+  #status { text-align: center; color: #7a8494; font-size: 12px; padding: 6px 0 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rich Text Writer</h1>
+  <input id="filename" value="Untitled.docx" spellcheck="false">
+  <button id="save">⬇ Save .docx</button>
+</header>
+<div class="toolbar">
+  <select id="family">
+    <option>Calibri</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option>
+    <option>Courier New</option><option>Verdana</option><option>Comic Sans MS</option><option>Impact</option>
+  </select>
+  <select id="size">
+    <option>8</option><option>9</option><option>10</option><option selected>11</option><option>12</option>
+    <option>14</option><option>16</option><option>18</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option>
+  </select>
+  <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+  <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+  <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+  <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+  <input type="color" id="color" value="#000000" title="Text color">
+  <span class="sep"></span>
+  <button data-cmd="justifyLeft" title="Align left">⯇</button>
+  <button data-cmd="justifyCenter" title="Center">≡</button>
+  <button data-cmd="justifyRight" title="Align right">⯈</button>
+  <span class="sep"></span>
+  <button data-cmd="undo" title="Undo">↶</button>
+  <button data-cmd="redo" title="Redo">↷</button>
+  <button data-cmd="removeFormat" title="Clear formatting">✕ Clear</button>
+</div>
+<div id="editor" contenteditable="true" spellcheck="true"></div>
+<div id="status"></div>
+
+<script>
+/* ============================ CORE-START ============================ */
+/* Pure logic: no DOM. Builds a real .docx (a ZIP of OOXML parts). */
+
+function crc32(bytes) {
+  if (!crc32.table) {
+    crc32.table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      crc32.table[n] = c >>> 0;
+    }
+  }
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ crc32.table[(crc ^ bytes[i]) & 0xFF];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+/* entries: [{name: string, data: Uint8Array}] -> single Uint8Array (ZIP, stored) */
+function makeZipBytes(entries) {
+  const enc = new TextEncoder();
+  const body = [];
+  const central = [];
+  let offset = 0;
+  for (const e of entries) {
+    const name = enc.encode(e.name);
+    const crc = crc32(e.data);
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x21, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, e.data.length, true);
+    lv.setUint32(22, e.data.length, true);
+    lv.setUint16(26, name.length, true);
+    local.set(name, 30);
+    body.push(local, e.data);
+    const c = new Uint8Array(46 + name.length);
+    const cv = new DataView(c.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x21, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, e.data.length, true);
+    cv.setUint32(24, e.data.length, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    c.set(name, 46);
+    central.push(c);
+    offset += local.length + e.data.length;
+  }
+  let centralSize = 0;
+  central.forEach(c => centralSize += c.length);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  const all = [...body, ...central, end];
+  const out = new Uint8Array(offset + centralSize + 22);
+  let pos = 0;
+  for (const chunk of all) { out.set(chunk, pos); pos += chunk.length; }
+  return out;
+}
+
+function xmlEscape(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* model: {blocks: [{align: 'left'|'center'|'right'|'justify',
+                    runs: [{text: string, br: bool, style: {family, size(pt), bold, italic, underline, strike, color('RRGGBB')}}]}]} */
+function buildDocumentXml(model) {
+  const paras = model.blocks.map(b => {
+    const align = b.align && b.align !== "left" ? `<w:pPr><w:jc w:val="${b.align === "justify" ? "both" : b.align}"/></w:pPr>` : "";
+    let runsXml = "";
+    for (const r of b.runs) {
+      const s = r.style;
+      const rpr =
+        `<w:rFonts w:ascii="${xmlEscape(s.family)}" w:hAnsi="${xmlEscape(s.family)}" w:cs="${xmlEscape(s.family)}"/>` +
+        (s.bold ? "<w:b/>" : "") +
+        (s.italic ? "<w:i/>" : "") +
+        (s.strike ? "<w:strike/>" : "") +
+        (s.color && s.color !== "000000" ? `<w:color w:val="${s.color}"/>` : "") +
+        `<w:sz w:val="${Math.round(s.size * 2)}"/>` +
+        (s.underline ? '<w:u w:val="single"/>' : "");
+      const text = r.br ? "<w:br/>" : `<w:t xml:space="preserve">${xmlEscape(r.text)}</w:t>`;
+      runsXml += `<w:r><w:rPr>${rpr}</w:rPr>${text}</w:r>`;
+    }
+    return `<w:p>${align}${runsXml}</w:p>`;
+  }).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+    `<w:body>${paras}<w:sectPr/></w:body></w:document>`;
+}
+
+const CONTENT_TYPES =
+  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+  `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+  `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+  `<Default Extension="xml" ContentType="application/xml"/>` +
+  `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+  `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>` +
+  `</Types>`;
+
+const ROOT_RELS =
+  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+  `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+  `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
+  `</Relationships>`;
+
+const DOC_RELS =
+  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+  `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+  `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+  `</Relationships>`;
+
+const STYLES_XML =
+  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+  `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+  `<w:docDefaults><w:rPrDefault><w:rPr>` +
+  `<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/>` +
+  `</w:rPr></w:rPrDefault>` +
+  `<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>` +
+  `</w:docDefaults></w:styles>`;
+
+/* model -> .docx bytes */
+function buildDocxBytes(model) {
+  const enc = new TextEncoder();
+  return makeZipBytes([
+    { name: "[Content_Types].xml", data: enc.encode(CONTENT_TYPES) },
+    { name: "_rels/.rels", data: enc.encode(ROOT_RELS) },
+    { name: "word/document.xml", data: enc.encode(buildDocumentXml(model)) },
+    { name: "word/_rels/document.xml.rels", data: enc.encode(DOC_RELS) },
+    { name: "word/styles.xml", data: enc.encode(STYLES_XML) },
+  ]);
+}
+
+/* ============================= CORE-END ============================= */
+
+/* ---------- DOM: toolbar, model collection, save, autosave ---------- */
+
+const editor = document.getElementById("editor");
+const status = document.getElementById("status");
+document.execCommand("styleWithCSS", false, true);
+editor.innerHTML = "<p><br></p>";
+
+document.querySelectorAll(".toolbar button[data-cmd]").forEach(btn => {
+  btn.addEventListener("mousedown", e => e.preventDefault());
+  btn.addEventListener("click", () => {
+    editor.focus();
+    document.execCommand(btn.dataset.cmd, false, null);
+    scheduleAutosave();
+  });
+});
+
+document.getElementById("family").addEventListener("change", e => {
+  editor.focus();
+  document.execCommand("fontName", false, e.target.value);
+  scheduleAutosave();
+});
+
+document.getElementById("size").addEventListener("change", e => {
+  editor.focus();
+  document.execCommand("fontSize", false, "7");
+  editor.querySelectorAll('font[size="7"]').forEach(f => {
+    const span = document.createElement("span");
+    span.style.fontSize = e.target.value + "pt";
+    while (f.firstChild) span.appendChild(f.firstChild);
+    f.replaceWith(span);
+  });
+  scheduleAutosave();
+});
+
+document.getElementById("color").addEventListener("input", e => {
+  editor.focus();
+  document.execCommand("foreColor", false, e.target.value);
+  scheduleAutosave();
+});
+
+function firstFamily(css) {
+  return (css || "").replace(/["']/g, "").split(",")[0].trim() || "Calibri";
+}
+
+function hexColor(rgb) {
+  const m = rgb.match(/\d+/g) || [0, 0, 0];
+  return m.slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+function styleOf(textNode) {
+  const cs = getComputedStyle(textNode.parentElement || editor);
+  const deco = cs.textDecorationLine || "";
+  return {
+    family: firstFamily(cs.fontFamily),
+    size: Math.round(parseFloat(cs.fontSize) * 0.75 * 2) / 2,
+    bold: parseInt(cs.fontWeight) >= 600,
+    italic: cs.fontStyle === "italic",
+    underline: deco.includes("underline"),
+    strike: deco.includes("line-through"),
+    color: hexColor(cs.color),
+  };
+}
+
+function blockAlign(el) {
+  const a = getComputedStyle(el).textAlign;
+  return (a === "start" || a === "-moz-left") ? "left" : a;
+}
+
+/* editor DOM -> model */
+function collectModel() {
+  const blocks = [];
+  const top = [...editor.childNodes].filter(n => n.nodeType !== 8);
+  const hasBlock = top.some(n => n.nodeType === 1 && /^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE)$/.test(n.tagName));
+  const containers = hasBlock ? top : [editor];
+
+  for (const container of containers) {
+    if (container.nodeType === 3 || !/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE)$/.test(container.tagName)) {
+      blocks.push({ align: "left", runs: [{ text: container.textContent, style: styleOf(container) }] });
+      continue;
+    }
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (n.nodeType === 1) return n.tagName === "BR" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        return n.nodeValue ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const runs = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeType === 1) { runs.push({ br: true, text: "", style: styleOf(node.parentElement) }); continue; }
+      const style = styleOf(node);
+      const prev = runs[runs.length - 1];
+      if (prev && !prev.br && JSON.stringify(prev.style) === JSON.stringify(style)) prev.text += node.nodeValue;
+      else runs.push({ text: node.nodeValue, style });
+    }
+    blocks.push({ align: blockAlign(container), runs });
+  }
+  return { blocks };
+}
+
+function sanitizeName(name) {
+  const base = (name || "").trim().replace(/[\\/:*?"<>|]/g, "");
+  return (base || "Untitled") + (/\.docx$/i.test(base) ? "" : ".docx");
+}
+
+document.getElementById("save").addEventListener("click", () => {
+  const name = sanitizeName(document.getElementById("filename").value);
+  const bytes = buildDocxBytes(collectModel());
+  const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  status.textContent = "Saved " + name;
+});
+
+/* autosave to this browser */
+let autosaveTimer = null;
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try { localStorage.setItem("rtw-doc", editor.innerHTML); } catch (e) {}
+    updateStatus();
+  }, 400);
+}
+editor.addEventListener("input", scheduleAutosave);
+
+function updateStatus() {
+  const text = editor.innerText.replace(/\u00a0/g, " ").trim();
+  status.textContent = text.split(/\s+/).filter(Boolean).length + " words · autosaved in this browser";
+}
+
+try {
+  const saved = localStorage.getItem("rtw-doc");
+  if (saved) editor.innerHTML = saved;
+} catch (e) {}
+updateStatus();
+</script>
+</body>
+</html>

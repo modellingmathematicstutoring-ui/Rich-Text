@@ -1,4 +1,22 @@
-# Rich Doc Writer
+# Rich Text Writer
+
+Two ways to write formatted Word documents:
+
+## Web version — no installation
+
+Open **`index.html`** — that's it. It runs in any modern browser (just
+double-click the downloaded file, or serve it via GitHub Pages). Write in the
+page, use the toolbar for fonts, sizes, bold/italic/underline/strikethrough,
+text color, and alignment, then click **Save .docx** to download a genuine
+Word file. Work is autosaved in your browser between visits.
+
+No server, no dependencies, no internet needed: the `.docx` generator is
+built in (a minimal ZIP writer + OOXML in vanilla JavaScript).
+
+The web version creates new documents; to *open and edit* existing `.docx`
+files, use the desktop version below.
+
+## Desktop version
 
 A lightweight desktop editor for writing formatted Word (.docx) documents.
 Built with Python's built-in Tkinter UI (no GUI framework to install) and
