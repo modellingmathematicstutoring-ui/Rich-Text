@@ -3,21 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rich Text Writer</title>
+<title>Rich Office</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bar: #2d3748; --gold: #d69e2e; --bg: #f7f8fa; }
+  :root { --bar: #2d3748; --gold: #d69e2e; --bg: #f7f8fa; --nav: #1a202c; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); }
-  header.top { background: linear-gradient(90deg, #2d3748 55%, #4a3f1e); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  header.top { background: linear-gradient(90deg, #2d3748 55%, #4a3f1e); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.15); position: relative; z-index: 5; }
   header.top h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1; cursor: pointer; }
   header.top h1 .coins { text-shadow: 0 0 8px rgba(214,158,46,.8); }
   header.top .user { font-size: 13px; color: #e9d8a6; }
   header.top button { background: #4a5568; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
   header.top button:hover { background: #5a6a80; }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  #shell { display: flex; min-height: calc(100vh - 45px); }
+  nav#sidenav { width: 210px; background: var(--nav); color: #cbd5e0; flex-shrink: 0; transition: width .18s; overflow: hidden; }
+  nav#sidenav.collapsed { width: 56px; }
+  nav#sidenav .navtoggle { background: none; border: 0; color: #e9d8a6; font-size: 18px; cursor: pointer; padding: 12px 0 12px 18px; width: 100%; text-align: left; }
+  nav#sidenav.collapsed .navtoggle { padding-left: 20px; }
+  nav#sidenav a.navitem { display: flex; align-items: center; gap: 10px; padding: 12px 18px; color: #cbd5e0; text-decoration: none; font-size: 14px; white-space: nowrap; border-left: 3px solid transparent; cursor: pointer; }
+  nav#sidenav a.navitem:hover { background: #2d3748; color: #fff; }
+  nav#sidenav a.navitem.active { background: #2d3748; color: #f6c453; border-left-color: var(--gold); }
+  nav#sidenav.collapsed a.navitem .label { display: none; }
+  main#app { flex: 1; padding: 24px 16px 48px; min-width: 0; }
+  #shell.no-nav nav#sidenav { display: none; }
 
   .auth { max-width: 380px; margin: 8vh auto 0; background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 1px 6px rgba(0,0,0,.09); }
   .auth h2 { margin: 0 0 6px; font-size: 20px; }
@@ -56,9 +67,9 @@
   .loading { text-align: center; color: #7a8494; padding: 60px 0; }
   .banner { background: #fefcbf; color: #744210; font-size: 13px; padding: 8px 16px; text-align: center; }
 
-  .editbar { display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 1px solid #dfe3e8; padding: 10px 16px; }
+  .editbar { display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 1px solid #dfe3e8; padding: 10px 16px; flex-wrap: wrap; }
   .editbar button.back { background: none; border: 0; font-size: 14px; color: #2b6cb0; cursor: pointer; }
-  .editbar #title { flex: 1; border: 1px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; padding: 8px 10px; background: transparent; }
+  .editbar #title { flex: 1; min-width: 140px; border: 1px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; padding: 8px 10px; background: transparent; }
   .editbar #title:hover, .editbar #title:focus { border-color: #cbd2d9; background: #fff; outline: none; }
   .editbar #savedot { font-size: 12px; color: #7a8494; min-width: 60px; text-align: right; }
   .findbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 6px 16px; display: flex; gap: 8px; align-items: center; }
@@ -83,16 +94,51 @@
             font-family: Calibri, 'Nunito', Arial, sans-serif; font-size: 11pt; line-height: 1.45; }
   #status { text-align: center; color: #7a8494; font-size: 12px; padding: 0 0 24px; }
   .hidden { display: none !important; }
+
+  .sheetbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 16px; display: flex; gap: 8px; align-items: center; }
+  .sheetbar #cellref { font-size: 13px; font-weight: 700; color: #4a5568; min-width: 48px; text-align: center; border: 1px solid #cbd2d9; border-radius: 6px; padding: 7px 4px; }
+  .sheetbar #formula { flex: 1; border: 1px solid #cbd2d9; border-radius: 6px; padding: 8px 10px; font-size: 14px; font-family: ui-monospace, monospace; }
+  #gridwrap { background: #fff; margin: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: auto; max-height: 70vh; }
+  #grid { border-collapse: collapse; font-size: 13px; }
+  #grid th { background: #f1f3f5; border: 1px solid #dfe3e8; padding: 4px 8px; font-weight: 600; color: #7a8494; position: sticky; top: 0; min-width: 72px; }
+  #grid th.rowhead { left: 0; z-index: 2; min-width: 36px; }
+  #grid td { border: 1px solid #e2e6ea; padding: 0; height: 26px; min-width: 72px; max-width: 200px; cursor: cell; }
+  #grid td.selected { outline: 2px solid var(--gold); outline-offset: -2px; }
+  #grid td .val { padding: 4px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+  #grid td .val.num { text-align: right; }
+  #grid td input { width: 100%; height: 100%; border: 2px solid var(--gold); padding: 2px 4px; font-size: 13px; outline: none; box-sizing: border-box; }
+
+  .slides-shell { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  #slideList { width: 190px; flex-shrink: 0; }
+  .slide-thumb { background: #fff; border: 2px solid #dfe3e8; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-size: 13px; color: #4a5568; display: flex; justify-content: space-between; align-items: center; }
+  .slide-thumb.active { border-color: var(--gold); box-shadow: 0 1px 6px rgba(214,158,46,.3); }
+  .slide-thumb .num { font-weight: 700; color: #7a8494; margin-right: 8px; }
+  .slide-thumb .del { border: 0; background: none; color: #a0aec0; cursor: pointer; font-size: 13px; }
+  .slide-thumb .del:hover { color: #c53030; }
+  .slide-thumb .add { width: 100%; border: 1px dashed #cbd2d9; background: none; border-radius: 8px; padding: 9px; font-size: 13px; cursor: pointer; color: #4a5568; }
+  .slide-thumb .add:hover { background: #edf0f3; }
+  #slideCanvas { flex: 1; background: #fff; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.1); padding: 40px 48px; min-height: 56vh; aspect-ratio: 16 / 9; display: flex; flex-direction: column; }
+  #slide-title { border: 0; outline: none; font-size: 28px; font-weight: 700; color: #2d3748; border-bottom: 2px solid transparent; padding: 4px 0; background: transparent; width: 100%; }
+  #slide-title:focus { border-bottom-color: var(--gold); }
+  #slide-body { flex: 1; outline: none; margin-top: 18px; font-size: 17px; line-height: 1.55; color: #4a5568; overflow: auto; }
 </style>
 </head>
 <body>
 <header class="top" id="topbar">
-  <h1 onclick="location.hash='#/home'"><span class="coins">💰</span> Rich Text Writer</h1>
+  <h1 onclick="location.hash='#/home/doc'"><span class="coins">💰</span> Rich Office</h1>
   <span class="user" id="whoami"></span>
   <button id="signout" class="hidden">Sign out</button>
 </header>
 <div class="banner hidden" id="banner"></div>
-<main id="app"></main>
+<div id="shell" class="no-nav">
+  <nav id="sidenav" class="hidden">
+    <button class="navtoggle" id="navtoggle" title="Collapse menu">☰</button>
+    <a class="navitem" data-nav="doc" href="#/home/doc">📄 <span class="label">Documents</span></a>
+    <a class="navitem" data-nav="sheet" href="#/home/sheet">📊 <span class="label">Spreadsheets</span></a>
+    <a class="navitem" data-nav="slides" href="#/home/slides">🎞 <span class="label">Presentations</span></a>
+  </nav>
+  <main id="app"></main>
+</div>
 
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -101,7 +147,7 @@
 
 <script>
 /* ============================ CORE-START ============================ */
-/* Pure logic: no DOM. Reads and writes real .docx files (ZIP of OOXML). */
+/* Pure logic: no DOM. Reads and writes real Office files (ZIP of OOXML). */
 
 function crc32(bytes) {
   if (!crc32.table) {
@@ -336,6 +382,305 @@ async function importDocxHtml(arrayBuffer) {
   return parseDocumentXml(new TextDecoder().decode(xmlBytes));
 }
 
+/* ---- spreadsheet: formula evaluation + .xlsx writing ---- */
+
+function colLetters(n) {
+  let s = "";
+  while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+function parseRef(ref) {
+  const m = /^([A-Z]+)(\d+)$/.exec(ref);
+  if (!m) return null;
+  let col = 0;
+  for (const ch of m[1]) col = col * 26 + (ch.charCodeAt(0) - 64);
+  return { col, row: parseInt(m[2], 10) };
+}
+
+/* cells: {ref: rawString} -> {ref: computedValue(number|string)} */
+function computeSheet(cells) {
+  const memo = {};
+  const visiting = {};
+  const num = v => (typeof v === "number" ? v : 0);
+  function rangeRefs(range) {
+    const parts = range.split(":");
+    const a = parseRef(parts[0].trim().toUpperCase()), b = parseRef((parts[1] || parts[0]).trim().toUpperCase());
+    if (!a || !b) return [];
+    const out = [];
+    for (let c = Math.min(a.col, b.col); c <= Math.max(a.col, b.col); c++)
+      for (let r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++) out.push(colLetters(c) + r);
+    return out;
+  }
+  function valueOf(ref) {
+    if (ref in memo) return memo[ref];
+    if (visiting[ref]) return "#CYCLE";
+    visiting[ref] = true;
+    const raw = cells[ref] !== undefined ? String(cells[ref]) : "";
+    let v;
+    if (raw.startsWith("=")) v = evalFormula(raw.slice(1));
+    else if (raw === "") v = "";
+    else if (!isNaN(parseFloat(raw)) && isFinite(raw)) v = parseFloat(raw);
+    else v = raw;
+    delete visiting[ref];
+    memo[ref] = v;
+    return v;
+  }
+  function evalFormula(expr) {
+    let e = expr.replace(
+      /(SUM|AVERAGE|MIN|MAX|COUNT)\s*\(\s*([A-Za-z]+\d+)\s*:\s*([A-Za-z]+\d+)\s*\)/gi,
+      (_, fn, a, b) => {
+        const vals = rangeRefs(a + ":" + b).map(r => valueOf(r)).filter(v => typeof v === "number");
+        if (!vals.length) return "0";
+        const sum = vals.reduce((s, x) => s + x, 0);
+        switch (fn.toUpperCase()) {
+          case "SUM": return String(sum);
+          case "AVERAGE": return String(sum / vals.length);
+          case "MIN": return String(Math.min(...vals));
+          case "MAX": return String(Math.max(...vals));
+          case "COUNT": return String(vals.length);
+        }
+        return "0";
+      });
+    e = e.replace(/\b([A-Za-z]{1,2}\d{1,5})\b/g, ref => {
+      const v = valueOf(ref.toUpperCase());
+      if (typeof v === "number") return String(v);
+      if (typeof v === "string" && v.startsWith("#")) return v;
+      return "0";
+    });
+    if (/^#[A-Z]+$/.test(e)) return e;
+    if (!/^[-+*/().,0-9\s]*$/.test(e)) return "#ERR";
+    try {
+      const result = Function('"use strict";return (' + e + ")")();
+      return typeof result === "number" && isFinite(result) ? result : "#ERR";
+    } catch (err) {
+      return "#ERR";
+    }
+  }
+  const out = {};
+  for (const ref of Object.keys(cells)) out[ref] = valueOf(ref.toUpperCase());
+  return out;
+}
+
+/* cells -> .xlsx bytes */
+function buildXlsxBytes(cells) {
+  const enc = new TextEncoder();
+  const computed = computeSheet(cells);
+  const byRow = {};
+  for (const ref of Object.keys(cells)) {
+    if (cells[ref] === "" || cells[ref] === undefined) continue;
+    const p = parseRef(ref.toUpperCase());
+    if (!p) continue;
+    (byRow[p.row] = byRow[p.row] || []).push({ col: p.col, ref: ref.toUpperCase(), raw: String(cells[ref]) });
+  }
+  let rowsXml = "";
+  for (const row of Object.keys(byRow).map(Number).sort((a, b) => a - b)) {
+    const cellsXml = byRow[row]
+      .sort((a, b) => a.col - b.col)
+      .map(c => {
+        const v = computed[c.ref];
+        if (c.raw.startsWith("=")) {
+          const val = typeof v === "number" ? v : 0;
+          return `<c r="${c.ref}"><f>${xmlEscape(c.raw.slice(1))}</f><v>${val}</v></c>`;
+        }
+        if (typeof v === "number") return `<c r="${c.ref}"><v>${v}</v></c>`;
+        return `<c r="${c.ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(c.raw)}</t></is></c>`;
+      })
+      .join("");
+    rowsXml += `<row r="${row}">${cellsXml}</row>`;
+  }
+  const sheetXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<sheetData>${rowsXml}</sheetData></worksheet>`;
+  const workbookXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ` +
+    `xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const workbookRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+    `</Relationships>`;
+  const stylesXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+    `<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>` +
+    `<fills count="1"><fill><patternFill patternType="none"/></fill></fills>` +
+    `<borders count="1"><border/></borders>` +
+    `<cellStyleXfs count="1"><xf/></cellStyleXfs>` +
+    `<cellXfs count="1"><xf xfId="0"/></cellXfs>` +
+    `</styleSheet>`;
+  const ct =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+    `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>` +
+    `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+    `</Types>`;
+  const rootRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+    `</Relationships>`;
+  return makeZipBytes([
+    { name: "[Content_Types].xml", data: enc.encode(ct) },
+    { name: "_rels/.rels", data: enc.encode(rootRels) },
+    { name: "xl/workbook.xml", data: enc.encode(workbookXml) },
+    { name: "xl/_rels/workbook.xml.rels", data: enc.encode(workbookRels) },
+    { name: "xl/worksheets/sheet1.xml", data: enc.encode(sheetXml) },
+    { name: "xl/styles.xml", data: enc.encode(stylesXml) },
+  ]);
+}
+
+/* ---- presentations: slides -> .pptx bytes ---- */
+
+const PPTX_NS =
+  `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ` +
+  `xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ` +
+  `xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"`;
+
+function pptxTextBody(lines, size) {
+  const paras = (lines.length ? lines : [""]).map(line =>
+    `<a:p><a:pPr/><a:r><a:rPr lang="en-US" sz="${size}" dirty="0"/><a:t>${xmlEscape(line)}</a:t></a:r></a:p>`).join("");
+  return `<p:txBody><a:bodyPr/><a:lstStyle/>${paras}</p:txBody>`;
+}
+
+function pptxShape(id, name, x, y, cx, cy, lines, size, bold) {
+  return `<p:sp>
+    <p:nvSpPr><p:cNvPr id="${id}" name="${xmlEscape(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
+    <p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+    ${pptxTextBody(lines, size)}
+  </p:sp>`;
+}
+
+/* slides: [{title: string, bodyLines: [string]}] -> .pptx bytes */
+function buildPptxBytes(slides) {
+  const enc = new TextEncoder();
+  const slideXmls = slides.map(s => {
+    const bodyLines = s.bodyLines || [];
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<p:sld ${PPTX_NS}><p:cSld><p:spTree>` +
+      `<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+      `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>` +
+      `<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+      pptxShape(2, "Title", 838200, 365760, 10515600, 1325563, [s.title || ""], 4000, true) +
+      pptxShape(3, "Content", 838200, 1828800, 10515600, 4352040, bodyLines, 1800, false) +
+      `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+  });
+
+  const ct =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>` +
+    `<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>` +
+    `<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>` +
+    `<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>` +
+    slides.map((_, i) =>
+      `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("") +
+    `</Types>`;
+
+  const rootRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>` +
+    `</Relationships>`;
+
+  const presRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>` +
+    slides.map((_, i) =>
+      `<Relationship Id="rId${i + 2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i + 1}.xml"/>`).join("") +
+    `</Relationships>`;
+
+  const presentationXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<p:presentation ${PPTX_NS}>` +
+    `<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>` +
+    `<p:sldIdLst>${slides.map((_, i) =>
+      `<p:sldId id="${256 + i}" r:id="rId${i + 2}"/>`).join("")}</p:sldIdLst>` +
+    `<p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`;
+
+  const masterRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>` +
+    `</Relationships>`;
+
+  const masterXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<p:sldMaster ${PPTX_NS}><p:cSld><p:spTree>` +
+    `<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+    `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>` +
+    `<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+    `</p:spTree></p:cSld>` +
+    `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>` +
+    `<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>` +
+    `<p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="4000"/></a:lvl1pPr></p:titleStyle>` +
+    `<p:bodyStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:bodyStyle>` +
+    `<p:otherStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:otherStyle>` +
+    `</p:txStyles></p:sldMaster>`;
+
+  const layoutRels =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>` +
+    `</Relationships>`;
+
+  const layoutXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<p:sldLayout ${PPTX_NS} type="blank"><p:cSld name="Blank">` +
+    `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+    `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>` +
+    `<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+    `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+
+  const themeXml =
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office">` +
+    `<a:themeElements>` +
+    `<a:clrScheme name="Office"><a:dk1><a:srgbClr val="000000"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>` +
+    `<a:dk2><a:srgbClr val="44546A"/></a:dk2><a:lt2><a:srgbClr val="E7E6E6"/></a:lt2>` +
+    `<a:accent1><a:srgbClr val="4472C4"/></a:accent1><a:accent2><a:srgbClr val="ED7D31"/></a:accent2>` +
+    `<a:accent3><a:srgbClr val="A5A5A5"/></a:accent3><a:accent4><a:srgbClr val="FFC000"/></a:accent4>` +
+    `<a:accent5><a:srgbClr val="5B9BD5"/></a:accent5><a:accent6><a:srgbClr val="70AD47"/></a:accent6>` +
+    `<a:hlink><a:srgbClr val="0563C1"/></a:hlink><a:folHlink><a:srgbClr val="954F72"/></a:folHlink></a:clrScheme>` +
+    `<a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri Light"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>` +
+    `<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>` +
+    `<a:fmtScheme name="Office">` +
+    `<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>` +
+    `<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>` +
+    `<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>` +
+    `<a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>` +
+    `<a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>` +
+    `<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle>` +
+    `<a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>` +
+    `<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>` +
+    `<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>` +
+    `</a:fmtScheme></a:themeElements></a:theme>`;
+
+  const entries = [
+    { name: "[Content_Types].xml", data: enc.encode(ct) },
+    { name: "_rels/.rels", data: enc.encode(rootRels) },
+    { name: "ppt/presentation.xml", data: enc.encode(presentationXml) },
+    { name: "ppt/_rels/presentation.xml.rels", data: enc.encode(presRels) },
+    { name: "ppt/slideMasters/slideMaster1.xml", data: enc.encode(masterXml) },
+    { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: enc.encode(masterRels) },
+    { name: "ppt/slideLayouts/slideLayout1.xml", data: enc.encode(layoutXml) },
+    { name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", data: enc.encode(layoutRels) },
+    { name: "ppt/theme/theme1.xml", data: enc.encode(themeXml) },
+  ];
+  slides.forEach((_, i) => entries.push({ name: `ppt/slides/slide${i + 1}.xml`, data: enc.encode(slideXmls[i]) }));
+  return makeZipBytes(entries);
+}
 /* ============================= CORE-END ============================= */
 
 /* ------------------------- Firebase setup --------------------------- */
@@ -397,13 +742,23 @@ function allLocalDocs() {
   return Object.values(users).flatMap(u => Object.values(u.docs || {}));
 }
 
-/* old/flat docs -> tabbed shape (keeps every word; nothing is deleted) */
+/* normalize any stored item to its kind's shape (keeps every field; nothing deleted) */
 function normalizeDoc(d) {
-  const out = { id: d.id, title: d.title || "Untitled", created: d.created || Date.now(), modified: d.modified || Date.now() };
-  if (Array.isArray(d.tabs) && d.tabs.length) {
-    out.tabs = d.tabs.map(t => ({ id: t.id || uid(), title: t.title || "Page", html: t.html || "<p><br></p>" }));
+  const out = { id: d.id, kind: d.kind || "doc", created: d.created || Date.now(), modified: d.modified || Date.now() };
+  if (out.kind === "sheet") {
+    out.title = d.title || "Untitled spreadsheet";
+    out.cells = (d.cells && typeof d.cells === "object" && !Array.isArray(d.cells)) ? d.cells : {};
+  } else if (out.kind === "slides") {
+    out.title = d.title || "Untitled presentation";
+    out.slides = (Array.isArray(d.slides) && d.slides.length)
+      ? d.slides.map(s => ({ id: s.id || uid(), title: s.title || "Slide", body: s.body || "" }))
+      : [{ id: uid(), title: "Slide 1", body: "" }];
   } else {
-    out.tabs = [{ id: uid(), title: "Page 1", html: d.html || "<p><br></p>" }];
+    out.kind = "doc";
+    out.title = d.title || "Untitled";
+    out.tabs = (Array.isArray(d.tabs) && d.tabs.length)
+      ? d.tabs.map(t => ({ id: t.id || uid(), title: t.title || "Page", html: t.html || "<p><br></p>" }))
+      : [{ id: uid(), title: "Page 1", html: d.html || "<p><br></p>" }];
   }
   return out;
 }
@@ -419,9 +774,12 @@ async function loadDocs() {
 
 async function persistDoc(doc) {
   const clean = normalizeDoc(doc);
+  const payload = { title: clean.title, kind: clean.kind, created: clean.created, modified: clean.modified };
+  if (clean.kind === "sheet") payload.cells = clean.cells;
+  else if (clean.kind === "slides") payload.slides = clean.slides;
+  else payload.tabs = clean.tabs;
   if (mode() === "cloud") {
-    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(clean.id)
-      .set({ title: clean.title, tabs: clean.tabs, created: clean.created, modified: clean.modified }, { merge: true });
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(clean.id).set(payload, { merge: true });
   } else {
     const docs = localStore.docs() || {};
     docs[clean.id] = clean;
@@ -448,17 +806,28 @@ async function maybeMigrateLocalDocs() {
   if (!confirm(`Upload your ${local.length} document(s) from this browser to your account?`)) return;
   for (const d of local) {
     const nd = normalizeDoc(d);
-    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(nd.id)
-      .set({ title: nd.title, tabs: nd.tabs, created: nd.created, modified: nd.modified });
+    const payload = { title: nd.title, kind: nd.kind, created: nd.created, modified: nd.modified };
+    if (nd.kind === "sheet") payload.cells = nd.cells;
+    else if (nd.kind === "slides") payload.slides = nd.slides;
+    else payload.tabs = nd.tabs;
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(nd.id).set(payload);
   }
 }
 
 /* --------------------------- view helpers -------------------------- */
 
 const app = document.getElementById("app");
+const sidenav = document.getElementById("sidenav");
+const shell = document.getElementById("shell");
 const whoami = document.getElementById("whoami");
 const signoutBtn = document.getElementById("signout");
 const banner = document.getElementById("banner");
+
+const KIND_META = {
+  doc: { title: "Documents", notes: "💵 💸 💰 💶 🪙", emoji: "📄", empty: "No documents yet — create one, or import an existing .docx file. 💰" },
+  sheet: { title: "Spreadsheets", notes: "📊 📈 💹 🧮", emoji: "📊", empty: "No spreadsheets yet — create one and start crunching numbers. 📊" },
+  slides: { title: "Presentations", notes: "🎞 📽 🎬", emoji: "🎞", empty: "No presentations yet — create one and take the stage. 🎞" },
+};
 
 function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -477,8 +846,25 @@ function wordCount(html) {
   return div.textContent.split(/\s+/).filter(Boolean).length;
 }
 
-function docWordCount(doc) {
-  return (doc.tabs || []).reduce((sum, t) => sum + wordCount(t.html || ""), 0);
+function docSummary(d) {
+  if (d.kind === "sheet") {
+    const n = Object.keys(d.cells).length;
+    return `${n} cell${n === 1 ? "" : "s"} filled`;
+  }
+  if (d.kind === "slides") return `${d.slides.length} slide${d.slides.length === 1 ? "" : "s"}`;
+  return `${(d.tabs || []).length} page(s) · ${(d.tabs || []).reduce((s, t) => s + wordCount(t.html || ""), 0)} words`;
+}
+
+function docPreview(d) {
+  if (d.kind === "sheet") {
+    const vals = Object.values(d.cells).filter(v => String(v).trim() !== "").slice(0, 6);
+    return vals.length ? vals.map(v => String(v)).join(", ") : "";
+  }
+  if (d.kind === "slides") {
+    const s = d.slides[0] || { title: "", body: "" };
+    return [s.title, plainPreview(s.body || "", 80)].filter(Boolean).join(" — ");
+  }
+  return plainPreview((d.tabs || []).map(t => t.html).join(" "), 90);
 }
 
 function fmtDate(ts) {
@@ -507,6 +893,7 @@ let authMode = "signin";
 function showAuth() {
   whoami.textContent = "";
   signoutBtn.classList.add("hidden");
+  shell.classList.add("no-nav");
   if (!CLOUD_ENABLED) { showLocalAuth(); return; }
 
   app.innerHTML = `
@@ -576,67 +963,108 @@ function showLocalAuth() {
 
 /* ----------------------------- home view ---------------------------- */
 
-async function showHome() {
+async function showHome(kind) {
+  const meta = KIND_META[kind];
   whoami.textContent = accountLabel();
   signoutBtn.classList.remove("hidden");
+  shell.classList.remove("no-nav");
+  markNav(kind);
   app.innerHTML = '<div class="loading">Counting your riches…</div>';
   let docs;
   try {
     docs = await loadDocs();
   } catch (e) {
-    app.innerHTML = `<div class="empty">Couldn't load your documents: ${escapeHtml(e.message)}</div>`;
+    app.innerHTML = `<div class="empty">Couldn't load your ${meta.title.toLowerCase()}: ${escapeHtml(e.message)}</div>`;
     return;
   }
-  docs.sort((a, b) => (b.modified || 0) - (a.modified || 0));
+  docs = docs.filter(d => (d.kind || "doc") === kind).sort((a, b) => (b.modified || 0) - (a.modified || 0));
   const cards = docs.map(d => `
-    <div class="card" onclick="location.hash='#/edit/${d.id}'">
-      <button class="del" title="Delete document" data-del="${d.id}">✕</button>
+    <div class="card" onclick="location.hash='#/edit/${kind}/${d.id}'">
+      <button class="del" title="Delete" data-del="${d.id}">✕</button>
       <h3>${escapeHtml(d.title)}</h3>
-      <div class="meta">${(d.tabs || []).length} page(s) · ${docWordCount(d)} words · edited ${fmtDate(d.modified)}</div>
-      <div class="preview">${escapeHtml(plainPreview(d.tabs.map(t => t.html).join(" "), 90)) || "<i>Empty document</i>"}</div>
-      <span class="cash">💵</span>
+      <div class="meta">${docSummary(d)} · edited ${fmtDate(d.modified)}</div>
+      <div class="preview">${escapeHtml(docPreview(d)) || "<i>Empty</i>"}</div>
+      <span class="cash">${meta.emoji}</span>
     </div>`).join("");
+  const newLabel = kind === "doc" ? "＋ New document" : kind === "sheet" ? "＋ New spreadsheet" : "＋ New presentation";
   app.innerHTML = `
-    <div class="rich-notes">💵 💸 💰 💶 🪙</div>
+    <div class="rich-notes">${meta.notes}</div>
     <div class="home-head">
-      <h2>Your documents</h2>
-      <input type="file" id="import-file" accept=".docx" class="hidden">
-      <button class="btn ghost" id="import-btn">⬆ Import .docx</button>
-      <button class="btn gold" id="new-btn">＋ New document</button>
+      <h2>Your ${meta.title.toLowerCase()}</h2>
+      ${kind === "doc" ? '<input type="file" id="import-file" accept=".docx" class="hidden"><button class="btn ghost" id="import-btn">⬆ Import .docx</button>' : ""}
+      <button class="btn gold" id="new-btn">${newLabel}</button>
     </div>
     <div class="cards">${cards}</div>
-    ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file. 💰</div>'}`;
+    ${docs.length ? "" : `<div class="empty">${meta.empty}</div>`}`;
   document.getElementById("new-btn").onclick = async () => {
-    const doc = { id: uid(), title: "Untitled", created: Date.now(), modified: Date.now(),
-                  tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>" }] };
+    let doc;
+    if (kind === "sheet") doc = { id: uid(), kind: "sheet", title: "Untitled spreadsheet", cells: {}, created: Date.now(), modified: Date.now() };
+    else if (kind === "slides") doc = { id: uid(), kind: "slides", title: "Untitled presentation", slides: [{ id: uid(), title: "Slide 1", body: "" }], created: Date.now(), modified: Date.now() };
+    else doc = { id: uid(), kind: "doc", title: "Untitled", tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>" }], created: Date.now(), modified: Date.now() };
     await persistDoc(doc);
-    location.hash = "#/edit/" + doc.id;
+    location.hash = `#/edit/${kind}/${doc.id}`;
   };
-  document.getElementById("import-btn").onclick = () => document.getElementById("import-file").click();
-  document.getElementById("import-file").onchange = async e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      const html = await importDocxHtml(await file.arrayBuffer());
-      const doc = { id: uid(), title: file.name.replace(/\.docx$/i, ""), created: Date.now(), modified: Date.now(),
-                    tabs: [{ id: uid(), title: "Page 1", html }] };
-      await persistDoc(doc);
-      location.hash = "#/edit/" + doc.id;
-    } catch (err) {
-      alert("Could not read that file as a Word document:\n" + err.message);
-    }
-  };
+  if (kind === "doc") {
+    document.getElementById("import-btn").onclick = () => document.getElementById("import-file").click();
+    document.getElementById("import-file").onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const html = await importDocxHtml(await file.arrayBuffer());
+        const doc = { id: uid(), kind: "doc", title: file.name.replace(/\.docx$/i, ""), created: Date.now(), modified: Date.now(),
+                      tabs: [{ id: uid(), title: "Page 1", html }] };
+        await persistDoc(doc);
+        location.hash = `#/edit/doc/${doc.id}`;
+      } catch (err) {
+        alert("Could not read that file as a Word document:\n" + err.message);
+      }
+    };
+  }
   app.querySelectorAll("[data-del]").forEach(btn => {
     btn.onclick = async ev => {
       ev.stopPropagation();
-      if (!confirm("Delete this document permanently?")) return;
+      if (!confirm("Delete this item permanently?")) return;
       await removeDoc(btn.dataset.del);
-      showHome();
+      showHome(kind);
     };
   });
 }
 
-/* ---------------------------- editor view --------------------------- */
+function markNav(kind) {
+  sidenav.querySelectorAll("a.navitem").forEach(a => a.classList.toggle("active", a.dataset.nav === kind));
+}
+
+/* --------------------------- shared editor -------------------------- */
+
+let autosaveTimer = null;
+let scheduleSaveFn = () => {};
+let closeFindFn = () => {};
+let updateStatusFn = () => {};
+
+function editbarHtml(kind, doc, downloadLabel) {
+  return `
+    <div class="editbar">
+      <button class="back" onclick="location.hash='#/home/${kind}'">← ${KIND_META[kind].title}</button>
+      <input id="title" value="${escapeHtml(doc.title)}" spellcheck="false">
+      <span id="savedot"></span>
+      <button class="btn gold" id="save">⬇ ${downloadLabel}</button>
+    </div>`;
+}
+
+function downloadBytes(bytes, filename) {
+  const blob = new Blob([bytes], { type: "application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function safeFilename(name) {
+  return (name || "Untitled").replace(/[\\/:*?"<>|]/g, "") || "Untitled";
+}
+
+/* ---------------------------- doc editor ---------------------------- */
 
 const toolbarHtml = `
   <div class="toolbar">
@@ -669,10 +1097,6 @@ const toolbarHtml = `
 let currentDocId = null;
 let docState = null;
 let activeTabId = null;
-let autosaveTimer = null;
-let scheduleSaveFn = () => {};
-let closeFindFn = () => {};
-let updateStatusFn = () => {};
 
 function renderTabs() {
   const bar = document.getElementById("tabbar");
@@ -731,19 +1155,11 @@ function switchTab(tabId) {
   editor.focus();
 }
 
-function showEditor(docId, docData) {
+function showDocEditor(docData) {
   docState = normalizeDoc(docData);
-  currentDocId = docId;
   activeTabId = docState.tabs[0].id;
-  whoami.textContent = accountLabel();
-  signoutBtn.classList.remove("hidden");
   app.innerHTML = `
-    <div class="editbar">
-      <button class="back" onclick="location.hash='#/home'">← Documents</button>
-      <input id="title" value="${escapeHtml(docState.title)}" spellcheck="false">
-      <span id="savedot"></span>
-      <button class="btn gold" id="save">⬇ DOWNLOAD DOCUMENT</button>
-    </div>
+    ${editbarHtml("doc", docState, "DOWNLOAD DOCUMENT")}
     <div class="findbar hidden" id="findbar">
       <input id="find-input" placeholder="Find in document…" spellcheck="false">
       <span class="count" id="find-count"></span>
@@ -811,7 +1227,6 @@ function showEditor(docId, docData) {
     scheduleSave();
   });
 
-  /* find */
   const findbar = document.getElementById("findbar");
   const findInput = document.getElementById("find-input");
   const findCount = document.getElementById("find-count");
@@ -860,13 +1275,7 @@ function showEditor(docId, docData) {
       const m = t.id === activeTabId ? collectModel(editor) : collectModelFromHtml(t.html);
       model.blocks.push(...m.blocks);
     });
-    const bytes = buildDocxBytes(model);
-    const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = docState.title.replace(/[\\/:*?"<>|]/g, "") + ".docx";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadBytes(buildDocxBytes(model), safeFilename(docState.title) + ".docx");
   });
   const updateStatus = () => {
     document.getElementById("status").textContent =
@@ -945,12 +1354,266 @@ function collectModelFromHtml(html) {
   return model;
 }
 
+/* -------------------------- sheet editor ---------------------------- */
+
+let selectedRef = "A1";
+
+function showSheetEditor(docData) {
+  docState = normalizeDoc(docData);
+  selectedRef = "A1";
+  app.innerHTML = `
+    ${editbarHtml("sheet", docState, "DOWNLOAD SPREADSHEET")}
+    <div class="sheetbar">
+      <span id="cellref">A1</span>
+      <input id="formula" placeholder="Enter a value or =A1+B2, =SUM(A1:A5)…" spellcheck="false" autocomplete="off">
+    </div>
+    <div id="gridwrap"><table id="grid"></table></div>
+    <div id="status"></div>`;
+  const savedot = document.getElementById("savedot");
+  const formula = document.getElementById("formula");
+  const cellref = document.getElementById("cellref");
+
+  const saveNow = async () => {
+    docState.title = document.getElementById("title").value.trim() || "Untitled spreadsheet";
+    docState.modified = Date.now();
+    try {
+      await persistDoc(docState);
+      savedot.textContent = mode() === "cloud" ? "Saved to cloud ✓" : "Saved ✓";
+    } catch (e) {
+      savedot.textContent = "Save failed — check connection";
+    }
+  };
+  const scheduleSave = () => {
+    savedot.textContent = "Editing…";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(saveNow, mode() === "cloud" ? 900 : 500);
+  };
+  scheduleSaveFn = scheduleSave;
+
+  const dims = () => {
+    let maxRow = 20, maxCol = 8;
+    for (const ref of Object.keys(docState.cells)) {
+      const p = parseRef(ref.toUpperCase());
+      if (p) { maxRow = Math.max(maxRow, p.row); maxCol = Math.max(maxCol, p.col); }
+    }
+    return { rows: Math.min(maxRow + 5, 500), cols: Math.min(maxCol + 3, 60) };
+  };
+
+  const commitCell = (ref, raw) => {
+    raw = raw.trim();
+    if (raw === "") delete docState.cells[ref];
+    else docState.cells[ref] = raw;
+    renderGrid();
+    scheduleSave();
+  };
+
+  const selectCell = (ref) => {
+    selectedRef = ref;
+    cellref.textContent = ref;
+    formula.value = docState.cells[ref] !== undefined ? String(docState.cells[ref]) : "";
+    document.querySelectorAll("#grid td.selected").forEach(td => td.classList.remove("selected"));
+    const td = document.querySelector(`#grid td[data-ref="${ref}"]`);
+    if (td) { td.classList.add("selected"); td.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+  };
+
+  const startEdit = (td) => {
+    const ref = td.dataset.ref;
+    if (td.querySelector("input")) return;
+    const input = document.createElement("input");
+    input.value = docState.cells[ref] !== undefined ? String(docState.cells[ref]) : "";
+    td.innerHTML = "";
+    td.appendChild(input);
+    input.focus();
+    input.select();
+    const done = (move) => {
+      commitCell(ref, input.value);
+      if (move) {
+        const p = parseRef(ref);
+        const nref = move === "down" ? colLetters(p.col) + (p.row + 1) : colLetters(p.col + 1) + p.row;
+        selectCell(nref);
+      } else {
+        selectCell(ref);
+      }
+    };
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); done("down"); }
+      else if (e.key === "Tab") { e.preventDefault(); done("right"); }
+      else if (e.key === "Escape") { renderGrid(); selectCell(ref); }
+    });
+    input.addEventListener("blur", () => {
+      commitCell(ref, input.value);
+      selectCell(ref);
+    });
+  };
+
+  const renderGrid = () => {
+    const { rows, cols } = dims();
+    const computed = computeSheet(docState.cells);
+    let html = "<tr><th class='rowhead'></th>";
+    for (let c = 1; c <= cols; c++) html += `<th>${colLetters(c)}</th>`;
+    html += "</tr>";
+    for (let r = 1; r <= rows; r++) {
+      html += `<tr><th class="rowhead">${r}</th>`;
+      for (let c = 1; c <= cols; c++) {
+        const ref = colLetters(c) + r;
+        const v = computed[ref] !== undefined ? computed[ref] : "";
+        const isNum = typeof v === "number";
+        html += `<td data-ref="${ref}"><span class="val ${isNum ? "num" : ""}">${escapeHtml(String(v))}</span></td>`;
+      }
+      html += "</tr>";
+    }
+    document.getElementById("grid").innerHTML = html;
+    document.querySelectorAll("#grid td").forEach(td => {
+      td.addEventListener("click", () => selectCell(td.dataset.ref));
+      td.addEventListener("dblclick", () => { selectCell(td.dataset.ref); startEdit(td); });
+    });
+    selectCell(selectedRef);
+  };
+
+  formula.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitCell(selectedRef, formula.value);
+    }
+  });
+  document.getElementById("title").addEventListener("input", scheduleSave);
+  document.getElementById("save").addEventListener("click", async () => {
+    await saveNow();
+    downloadBytes(buildXlsxBytes(docState.cells), safeFilename(docState.title) + ".xlsx");
+  });
+  renderGrid();
+  updateStatusFn = () => {
+    document.getElementById("status").textContent =
+      `${Object.keys(docState.cells).length} filled cells · changes save automatically` +
+      (mode() === "cloud" ? " to your account" : "");
+  };
+  updateStatusFn();
+}
+
+/* ------------------------- slides editor ---------------------------- */
+
+let activeSlideId = null;
+
+function htmlToLines(html) {
+  const div = document.createElement("div");
+  div.innerHTML = html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<\/div>/gi, "\n");
+  return div.textContent.split("\n").map(s => s.trim()).filter(s => s.length);
+}
+
+function showSlidesEditor(docData) {
+  docState = normalizeDoc(docData);
+  activeSlideId = docState.slides[0].id;
+  app.innerHTML = `
+    ${editbarHtml("slides", docState, "DOWNLOAD PRESENTATION")}
+    <div class="slides-shell">
+      <div id="slideList"></div>
+      <div id="slideCanvas">
+        <input id="slide-title" placeholder="Slide title" spellcheck="false">
+        <div id="slide-body" contenteditable="true" spellcheck="true"></div>
+      </div>
+    </div>
+    <div id="status"></div>`;
+  const savedot = document.getElementById("savedot");
+  const titleInput = document.getElementById("slide-title");
+  const bodyEl = document.getElementById("slide-body");
+
+  const currentSlide = () => docState.slides.find(s => s.id === activeSlideId);
+
+  const saveNow = async () => {
+    const s = currentSlide();
+    if (s) { s.title = titleInput.value.trim() || "Slide"; s.body = bodyEl.innerHTML; }
+    docState.title = document.getElementById("title").value.trim() || "Untitled presentation";
+    docState.modified = Date.now();
+    try {
+      await persistDoc(docState);
+      savedot.textContent = mode() === "cloud" ? "Saved to cloud ✓" : "Saved ✓";
+    } catch (e) {
+      savedot.textContent = "Save failed — check connection";
+    }
+  };
+  const scheduleSave = () => {
+    savedot.textContent = "Editing…";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(saveNow, mode() === "cloud" ? 900 : 500);
+  };
+  scheduleSaveFn = scheduleSave;
+
+  const renderList = () => {
+    const list = document.getElementById("slideList");
+    list.innerHTML = docState.slides.map((s, i) => `
+      <div class="slide-thumb ${s.id === activeSlideId ? "active" : ""}" data-slide="${s.id}">
+        <span><span class="num">${i + 1}</span>${escapeHtml(s.title || "Slide")}</span>
+        <button class="del" data-delslide="${s.id}" title="Delete slide">✕</button>
+      </div>`).join("") + `<button class="add" id="addslide">＋ Slide</button>`;
+    list.querySelectorAll("[data-slide]").forEach(el => {
+      el.onclick = ev => {
+        if (ev.target.closest("[data-delslide]")) return;
+        switchSlide(el.dataset.slide);
+      };
+    });
+    list.querySelectorAll("[data-delslide]").forEach(btn => {
+      btn.onclick = async ev => {
+        ev.stopPropagation();
+        if (docState.slides.length === 1) { alert("A presentation needs at least one slide."); return; }
+        if (!confirm("Delete this slide?")) return;
+        docState.slides = docState.slides.filter(s => s.id !== btn.dataset.delslide);
+        if (activeSlideId === btn.dataset.delslide) activeSlideId = docState.slides[0].id;
+        loadSlide();
+        renderList();
+        scheduleSave();
+      };
+    });
+    list.querySelector("#addslide").onclick = () => {
+      const s = { id: uid(), title: `Slide ${docState.slides.length + 1}`, body: "" };
+      docState.slides.push(s);
+      activeSlideId = s.id;
+      loadSlide();
+      renderList();
+      scheduleSave();
+      titleInput.focus();
+    };
+  };
+
+  const loadSlide = () => {
+    const s = currentSlide();
+    titleInput.value = s.title;
+    bodyEl.innerHTML = s.body || "";
+  };
+
+  const switchSlide = (id) => {
+    const s = currentSlide();
+    if (s) { s.title = titleInput.value.trim() || "Slide"; s.body = bodyEl.innerHTML; }
+    activeSlideId = id;
+    loadSlide();
+    renderList();
+  };
+
+  titleInput.addEventListener("input", scheduleSave);
+  bodyEl.addEventListener("input", scheduleSave);
+  document.getElementById("title").addEventListener("input", scheduleSave);
+  document.getElementById("save").addEventListener("click", async () => {
+    await saveNow();
+    const slides = docState.slides.map(s => ({ title: s.title, bodyLines: htmlToLines(s.body) }));
+    downloadBytes(buildPptxBytes(slides), safeFilename(docState.title) + ".pptx");
+  });
+  const updateStatus = () => {
+    document.getElementById("status").textContent =
+      `${docState.slides.length} slide(s) · changes save automatically` +
+      (mode() === "cloud" ? " to your account" : "");
+  };
+  updateStatusFn = updateStatus;
+  renderList();
+  loadSlide();
+  updateStatus();
+  titleInput.focus();
+}
+
 /* ------------------------------ routing ----------------------------- */
 
 signoutBtn.onclick = async () => {
   if (CLOUD_ENABLED && firebase.auth().currentUser) await firebase.auth().signOut();
   localStore.setSession(null);
-  location.hash = "#/home";
+  location.hash = "#/home/doc";
   route();
 };
 
@@ -962,21 +1625,35 @@ async function route() {
     banner.classList.toggle("hidden", !!cloudUser);
     if (!cloudUser) banner.textContent = "Running in local mode — create an account below to keep documents in the cloud.";
   }
-  const user = cloudUser ? { kind: "cloud" } : (localStore.sessionName() ? { kind: "local" } : null);
-  if (!user) { showAuth(); return; }
-  const hash = location.hash || "#/home";
-  if (hash.startsWith("#/edit/")) {
-    const id = hash.slice(7);
+  const signedIn = cloudUser || localStore.sessionName();
+  if (!signedIn) { showAuth(); return; }
+  shell.classList.remove("no-nav");
+  const hash = location.hash || "#/home/doc";
+  const home = hash.match(/^#\/home\/(doc|sheet|slides)$/);
+  const edit = hash.match(/^#\/edit\/(doc|sheet|slides)\/(.+)$/);
+  if (home) { showHome(home[1]); return; }
+  if (edit) {
+    const kind = edit[1], id = edit[2];
     const docs = await loadDocs().catch(() => []);
-    const doc = docs.find(d => d.id === id);
-    if (!doc) { location.hash = "#/home"; return; }
-    showEditor(id, doc);
-  } else {
-    showHome();
+    const doc = docs.find(d => d.id === id && (d.kind || "doc") === kind);
+    if (!doc) { location.hash = `#/home/${kind}`; return; }
+    if (kind === "sheet") showSheetEditor(doc);
+    else if (kind === "slides") showSlidesEditor(doc);
+    else showDocEditor(doc);
+    return;
   }
+  location.hash = "#/home/doc";
 }
 
 window.addEventListener("hashchange", route);
+
+const navToggle = document.getElementById("navtoggle");
+if (localStorage.getItem("rtw-nav") === "collapsed") sidenav.classList.add("collapsed");
+navToggle.onclick = () => {
+  sidenav.classList.toggle("collapsed");
+  localStorage.setItem("rtw-nav", sidenav.classList.contains("collapsed") ? "collapsed" : "open");
+};
+
 if (!CLOUD_ENABLED) route();
 </script>
 </body>
