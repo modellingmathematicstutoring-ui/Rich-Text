@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rich Text Writer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bar: #2d3748; --bg: #f7f8fa; }
+  :root { --bar: #2d3748; --gold: #d69e2e; --bg: #f7f8fa; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); }
-  header.top { background: var(--bar); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  header.top { background: linear-gradient(90deg, #2d3748 55%, #4a3f1e); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
   header.top h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1; cursor: pointer; }
-  header.top .user { font-size: 13px; color: #cbd5e0; }
+  header.top h1 .coins { text-shadow: 0 0 8px rgba(214,158,46,.8); }
+  header.top .user { font-size: 13px; color: #e9d8a6; }
   header.top button { background: #4a5568; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
   header.top button:hover { background: #5a6a80; }
   main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -28,18 +32,24 @@
   .auth .localnote { text-align: center; margin-top: 18px; font-size: 12px; color: #7a8494; }
   .auth .localnote a { color: #2b6cb0; cursor: pointer; }
 
+  .rich-notes { text-align: center; font-size: 26px; letter-spacing: 14px; margin: 2px 0 18px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); }
   .home-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-  .home-head h2 { font-size: 22px; margin: 0; flex: 1; }
+  .home-head h2 { font-size: 22px; margin: 0; flex: 1;
+    background: linear-gradient(90deg, #b7791f, #d69e2e, #f6c453); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
   .btn { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
   .btn:hover { background: #1a202c; }
+  .btn.gold { background: linear-gradient(90deg, #b7791f, #d69e2e); }
+  .btn.gold:hover { background: linear-gradient(90deg, #976a17, #b7791f); }
   .btn.ghost { background: #fff; color: #2d3748; border: 1px solid #cbd2d9; }
   .btn.ghost:hover { background: #edf0f3; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; position: relative; }
-  .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.14); }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; position: relative; border: 1px solid transparent; transition: box-shadow .15s, border-color .15s, transform .15s; }
+  .card:hover { box-shadow: 0 4px 14px rgba(214,158,46,.25); border-color: #ecc94b; transform: translateY(-2px); }
   .card h3 { margin: 0 0 6px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 26px; }
   .card .meta { color: #7a8494; font-size: 12px; }
   .card .preview { color: #4a5568; font-size: 13px; margin-top: 8px; height: 36px; overflow: hidden; }
+  .card .cash { position: absolute; bottom: 10px; right: 12px; font-size: 15px; opacity: 0; transition: opacity .15s; }
+  .card:hover .cash { opacity: 1; }
   .card .del { position: absolute; top: 10px; right: 10px; border: 0; background: none; color: #a0aec0; font-size: 16px; cursor: pointer; }
   .card .del:hover { color: #c53030; }
   .empty { text-align: center; color: #7a8494; padding: 60px 0; }
@@ -51,6 +61,18 @@
   .editbar #title { flex: 1; border: 1px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; padding: 8px 10px; background: transparent; }
   .editbar #title:hover, .editbar #title:focus { border-color: #cbd2d9; background: #fff; outline: none; }
   .editbar #savedot { font-size: 12px; color: #7a8494; min-width: 60px; text-align: right; }
+  .findbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 6px 16px; display: flex; gap: 8px; align-items: center; }
+  .findbar input { flex: 0 1 340px; border: 1px solid #cbd2d9; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  .findbar .count { font-size: 12px; color: #7a8494; min-width: 80px; }
+  .findbar button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .findbar button:hover { background: #edf0f3; }
+  .tabbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 16px 0; display: flex; gap: 4px; align-items: flex-end; flex-wrap: wrap; }
+  .tab { border: 1px solid #dfe3e8; border-bottom: none; border-radius: 8px 8px 0 0; background: #f1f3f5; padding: 7px 12px; font-size: 13px; cursor: pointer; display: flex; gap: 8px; align-items: center; color: #4a5568; }
+  .tab.active { background: var(--bar); color: #fff; font-weight: 600; }
+  .tab .close { border: none; background: none; color: inherit; cursor: pointer; font-size: 12px; opacity: .55; padding: 0; }
+  .tab .close:hover { opacity: 1; }
+  .tab .add { border: 1px dashed #cbd2d9; border-radius: 8px 8px 0 0; background: none; padding: 7px 12px; font-size: 13px; cursor: pointer; color: #4a5568; }
+  .tab .add:hover { background: #edf0f3; }
   .toolbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .toolbar select, .toolbar input[type=color] { border: 1px solid #cbd2d9; border-radius: 6px; padding: 5px 6px; font-size: 13px; background: #fff; }
   .toolbar button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; min-width: 34px; padding: 5px 9px; font-size: 14px; cursor: pointer; }
@@ -58,21 +80,21 @@
   .toolbar .sep { width: 1px; height: 24px; background: #dfe3e8; margin: 0 4px; }
   #editor { background: #fff; max-width: 850px; margin: 24px auto; min-height: 60vh; padding: 48px 56px; border-radius: 10px;
             box-shadow: 0 1px 4px rgba(0,0,0,.08); outline: none;
-            font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.45; }
+            font-family: Calibri, 'Nunito', Arial, sans-serif; font-size: 11pt; line-height: 1.45; }
   #status { text-align: center; color: #7a8494; font-size: 12px; padding: 0 0 24px; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <header class="top" id="topbar">
-  <h1 onclick="location.hash='#/home'">Rich Text Writer</h1>
+  <h1 onclick="location.hash='#/home'"><span class="coins">💰</span> Rich Text Writer</h1>
   <span class="user" id="whoami"></span>
   <button id="signout" class="hidden">Sign out</button>
 </header>
 <div class="banner hidden" id="banner"></div>
 <main id="app"></main>
 
-<!-- Firebase SDK (only used once you paste your config below) -->
+<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -155,10 +177,10 @@ function xmlEscape(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/* model: {blocks: [{align: 'left'|'center'|'right'|'justify',
-                    runs: [{text: string, br: bool, style: {family, size(pt), bold, italic, underline, strike, color('RRGGBB')}}]}]} */
+/* model: {blocks: [{align, runs, pageBreak}]} */
 function buildDocumentXml(model) {
   const paras = model.blocks.map(b => {
+    if (b.pageBreak) return `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
     const align = b.align && b.align !== "left" ? `<w:pPr><w:jc w:val="${b.align === "justify" ? "both" : b.align}"/></w:pPr>` : "";
     let runsXml = "";
     for (const r of b.runs) {
@@ -317,9 +339,6 @@ async function importDocxHtml(arrayBuffer) {
 /* ============================= CORE-END ============================= */
 
 /* ------------------------- Firebase setup --------------------------- */
-/* Paste the config values from your Firebase project here (they are
-   public identifiers, safe to commit). Until then the site runs in
-   local mode: profiles and documents stay in this browser. */
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBtVkSVzUQj0cZtu6qIwfay4PJtGXu8g0g",
@@ -378,22 +397,34 @@ function allLocalDocs() {
   return Object.values(users).flatMap(u => Object.values(u.docs || {}));
 }
 
+/* old/flat docs -> tabbed shape (keeps every word; nothing is deleted) */
+function normalizeDoc(d) {
+  const out = { id: d.id, title: d.title || "Untitled", created: d.created || Date.now(), modified: d.modified || Date.now() };
+  if (Array.isArray(d.tabs) && d.tabs.length) {
+    out.tabs = d.tabs.map(t => ({ id: t.id || uid(), title: t.title || "Page", html: t.html || "<p><br></p>" }));
+  } else {
+    out.tabs = [{ id: uid(), title: "Page 1", html: d.html || "<p><br></p>" }];
+  }
+  return out;
+}
+
 async function loadDocs() {
   if (mode() === "cloud") {
     const snap = await db.collection("users").doc(cloudUser.uid).collection("docs").get();
-    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    return snap.docs.map(d => normalizeDoc({ id: d.id, ...d.data() }));
   }
   const docs = localStore.docs() || {};
-  return Object.values(docs);
+  return Object.values(docs).map(normalizeDoc);
 }
 
 async function persistDoc(doc) {
+  const clean = normalizeDoc(doc);
   if (mode() === "cloud") {
-    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(doc.id)
-      .set({ title: doc.title, html: doc.html, created: doc.created, modified: doc.modified }, { merge: true });
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(clean.id)
+      .set({ title: clean.title, tabs: clean.tabs, created: clean.created, modified: clean.modified }, { merge: true });
   } else {
     const docs = localStore.docs() || {};
-    docs[doc.id] = doc;
+    docs[clean.id] = clean;
     localStore.persist(docs);
   }
 }
@@ -416,8 +447,9 @@ async function maybeMigrateLocalDocs() {
   if (!local.length) return;
   if (!confirm(`Upload your ${local.length} document(s) from this browser to your account?`)) return;
   for (const d of local) {
-    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(d.id)
-      .set({ title: d.title, html: d.html, created: d.created || Date.now(), modified: d.modified || Date.now() });
+    const nd = normalizeDoc(d);
+    await db.collection("users").doc(cloudUser.uid).collection("docs").doc(nd.id)
+      .set({ title: nd.title, tabs: nd.tabs, created: nd.created, modified: nd.modified });
   }
 }
 
@@ -443,6 +475,10 @@ function wordCount(html) {
   const div = document.createElement("div");
   div.innerHTML = html;
   return div.textContent.split(/\s+/).filter(Boolean).length;
+}
+
+function docWordCount(doc) {
+  return (doc.tabs || []).reduce((sum, t) => sum + wordCount(t.html || ""), 0);
 }
 
 function fmtDate(ts) {
@@ -543,7 +579,7 @@ function showLocalAuth() {
 async function showHome() {
   whoami.textContent = accountLabel();
   signoutBtn.classList.remove("hidden");
-  app.innerHTML = '<div class="loading">Loading your documents…</div>';
+  app.innerHTML = '<div class="loading">Counting your riches…</div>';
   let docs;
   try {
     docs = await loadDocs();
@@ -555,21 +591,24 @@ async function showHome() {
   const cards = docs.map(d => `
     <div class="card" onclick="location.hash='#/edit/${d.id}'">
       <button class="del" title="Delete document" data-del="${d.id}">✕</button>
-      <h3>${escapeHtml(d.title || "Untitled")}</h3>
-      <div class="meta">${wordCount(d.html || "")} words · edited ${fmtDate(d.modified || Date.now())}</div>
-      <div class="preview">${escapeHtml(plainPreview(d.html || "", 90)) || "<i>Empty document</i>"}</div>
+      <h3>${escapeHtml(d.title)}</h3>
+      <div class="meta">${(d.tabs || []).length} page(s) · ${docWordCount(d)} words · edited ${fmtDate(d.modified)}</div>
+      <div class="preview">${escapeHtml(plainPreview(d.tabs.map(t => t.html).join(" "), 90)) || "<i>Empty document</i>"}</div>
+      <span class="cash">💵</span>
     </div>`).join("");
   app.innerHTML = `
+    <div class="rich-notes">💵 💸 💰 💶 🪙</div>
     <div class="home-head">
       <h2>Your documents</h2>
       <input type="file" id="import-file" accept=".docx" class="hidden">
       <button class="btn ghost" id="import-btn">⬆ Import .docx</button>
-      <button class="btn" id="new-btn">＋ New document</button>
+      <button class="btn gold" id="new-btn">＋ New document</button>
     </div>
     <div class="cards">${cards}</div>
-    ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file.</div>'}`;
+    ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file, and start building your fortune. 💰</div>'}`;
   document.getElementById("new-btn").onclick = async () => {
-    const doc = { id: uid(), title: "Untitled", html: "<p><br></p>", created: Date.now(), modified: Date.now() };
+    const doc = { id: uid(), title: "Untitled", created: Date.now(), modified: Date.now(),
+                  tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>" }] };
     await persistDoc(doc);
     location.hash = "#/edit/" + doc.id;
   };
@@ -579,13 +618,8 @@ async function showHome() {
     if (!file) return;
     try {
       const html = await importDocxHtml(await file.arrayBuffer());
-      const doc = {
-        id: uid(),
-        title: file.name.replace(/\.docx$/i, ""),
-        html,
-        created: Date.now(),
-        modified: Date.now(),
-      };
+      const doc = { id: uid(), title: file.name.replace(/\.docx$/i, ""), created: Date.now(), modified: Date.now(),
+                    tabs: [{ id: uid(), title: "Page 1", html }] };
       await persistDoc(doc);
       location.hash = "#/edit/" + doc.id;
     } catch (err) {
@@ -607,7 +641,7 @@ async function showHome() {
 const toolbarHtml = `
   <div class="toolbar">
     <select id="family">
-      <option>Calibri</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option>
+      <option>Calibri</option><option>Nunito</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option>
       <option>Courier New</option><option>Verdana</option><option>Comic Sans MS</option><option>Impact</option>
     </select>
     <select id="size">
@@ -623,6 +657,9 @@ const toolbarHtml = `
     <button data-cmd="justifyLeft" title="Align left">⯇</button>
     <button data-cmd="justifyCenter" title="Center">≡</button>
     <button data-cmd="justifyRight" title="Align right">⯈</button>
+    <button data-cmd="justifyFull" title="Justify">▤</button>
+    <span class="sep"></span>
+    <button id="find-open" title="Find in document (Ctrl+F)">🔍 Find</button>
     <span class="sep"></span>
     <button data-cmd="undo" title="Undo">↶</button>
     <button data-cmd="redo" title="Redo">↷</button>
@@ -630,38 +667,107 @@ const toolbarHtml = `
   </div>`;
 
 let currentDocId = null;
+let docState = null;
+let activeTabId = null;
 let autosaveTimer = null;
+let scheduleSaveFn = () => {};
+let closeFindFn = () => {};
+let updateStatusFn = () => {};
+
+function renderTabs() {
+  const bar = document.getElementById("tabbar");
+  bar.innerHTML = docState.tabs.map(t => `
+    <span class="tab ${t.id === activeTabId ? "active" : ""}" data-tab="${t.id}" title="Double-click to rename">
+      ${escapeHtml(t.title)}
+      <button class="close" data-closetab="${t.id}" title="Close page">✕</button>
+    </span>`).join("") + `<button class="add" id="addtab" title="Add a page">＋ Page</button>`;
+  bar.querySelectorAll("[data-tab]").forEach(el => {
+    el.onclick = ev => {
+      if (ev.target.closest("[data-closetab]")) return;
+      switchTab(el.dataset.tab);
+    };
+    el.ondblclick = async () => {
+      const t = docState.tabs.find(x => x.id === el.dataset.tab);
+      const name = prompt("Page name:", t.title);
+      if (name === null) return;
+      t.title = name.trim() || t.title;
+      renderTabs();
+      scheduleSaveFn();
+    };
+  });
+  bar.querySelectorAll("[data-closetab]").forEach(btn => {
+    btn.onclick = async ev => {
+      ev.stopPropagation();
+      if (docState.tabs.length === 1) { alert("A document needs at least one page."); return; }
+      const t = docState.tabs.find(x => x.id === btn.dataset.closetab);
+      if (!confirm(`Delete page "${t.title}" and everything on it?`)) return;
+      docState.tabs = docState.tabs.filter(x => x.id !== t.id);
+      if (activeTabId === t.id) {
+        activeTabId = docState.tabs[0].id;
+        document.getElementById("editor").innerHTML = docState.tabs[0].html;
+      }
+      renderTabs();
+      scheduleSaveFn();
+    };
+  });
+  bar.querySelector("#addtab").onclick = () => {
+    const t = { id: uid(), title: `Page ${docState.tabs.length + 1}`, html: "<p><br></p>" };
+    docState.tabs.push(t);
+    switchTab(t.id);
+    scheduleSaveFn();
+  };
+}
+
+function switchTab(tabId) {
+  const editor = document.getElementById("editor");
+  const current = docState.tabs.find(t => t.id === activeTabId);
+  if (current) current.html = editor.innerHTML;
+  activeTabId = tabId;
+  const next = docState.tabs.find(t => t.id === tabId);
+  editor.innerHTML = next.html;
+  closeFindFn();
+  renderTabs();
+  updateStatusFn();
+  editor.focus();
+}
 
 function showEditor(docId, docData) {
-  const doc = docData;
+  docState = normalizeDoc(docData);
   currentDocId = docId;
+  activeTabId = docState.tabs[0].id;
   whoami.textContent = accountLabel();
   signoutBtn.classList.remove("hidden");
   app.innerHTML = `
     <div class="editbar">
       <button class="back" onclick="location.hash='#/home'">← Documents</button>
-      <input id="title" value="${escapeHtml(doc.title || "Untitled")}" spellcheck="false">
+      <input id="title" value="${escapeHtml(docState.title)}" spellcheck="false">
       <span id="savedot"></span>
-      <button class="btn" id="save">⬇ Save .docx</button>
+      <button class="btn gold" id="save">⬇ DOWNLOAD DOCUMENT</button>
     </div>
+    <div class="findbar hidden" id="findbar">
+      <input id="find-input" placeholder="Find in document…" spellcheck="false">
+      <span class="count" id="find-count"></span>
+      <button id="find-prev" title="Previous match">↑ Prev</button>
+      <button id="find-next" title="Next match">↓ Next</button>
+      <button id="find-close" title="Close (Esc)">✕</button>
+    </div>
+    <div class="tabbar" id="tabbar"></div>
     ${toolbarHtml}
     <div id="editor" contenteditable="true" spellcheck="true"></div>
     <div id="status"></div>`;
   const editor = document.getElementById("editor");
   const savedot = document.getElementById("savedot");
-  editor.innerHTML = doc.html || "<p><br></p>";
+  editor.innerHTML = docState.tabs[0].html;
   document.execCommand("styleWithCSS", false, true);
+  renderTabs();
 
   const saveNow = async () => {
-    const fresh = {
-      id: currentDocId,
-      title: document.getElementById("title").value.trim() || "Untitled",
-      html: editor.innerHTML,
-      created: doc.created || Date.now(),
-      modified: Date.now(),
-    };
+    const cur = docState.tabs.find(t => t.id === activeTabId);
+    if (cur) cur.html = editor.innerHTML;
+    docState.title = document.getElementById("title").value.trim() || "Untitled";
+    docState.modified = Date.now();
     try {
-      await persistDoc(fresh);
+      await persistDoc(docState);
       savedot.textContent = mode() === "cloud" ? "Saved to cloud ✓" : "Saved ✓";
     } catch (e) {
       savedot.textContent = "Save failed — check connection";
@@ -704,30 +810,80 @@ function showEditor(docId, docData) {
     document.execCommand("foreColor", false, e.target.value);
     scheduleSave();
   });
-  document.getElementById("save").addEventListener("click", () => {
-    const title = document.getElementById("title").value.trim() || "Untitled";
-    const bytes = buildDocxBytes(collectModel(editor));
+
+  /* find */
+  const findbar = document.getElementById("findbar");
+  const findInput = document.getElementById("find-input");
+  const findCount = document.getElementById("find-count");
+  const openFind = () => {
+    findbar.classList.remove("hidden");
+    findInput.focus();
+    findInput.select();
+    updateFindCount();
+  };
+  const closeFind = () => {
+    findbar.classList.add("hidden");
+    findCount.textContent = "";
+    editor.focus();
+  };
+  const updateFindCount = () => {
+    const q = findInput.value;
+    if (!q) { findCount.textContent = ""; return; }
+    const text = (editor.innerText || "").toLowerCase();
+    const n = text.split(q.toLowerCase()).length - 1;
+    findCount.textContent = n === 0 ? "No matches" : n + (n === 1 ? " match" : " matches");
+  };
+  const findFrom = backwards => {
+    const q = findInput.value;
+    if (!q) return;
+    const found = window.find(q, false, backwards, true);
+    findCount.textContent = found ? findCount.textContent : "No more matches";
+  };
+  document.getElementById("find-open").addEventListener("click", () => { editor.focus(); openFind(); });
+  findInput.addEventListener("input", updateFindCount);
+  findInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); findFrom(e.shiftKey); }
+    if (e.key === "Escape") closeFind();
+  });
+  document.getElementById("find-next").onclick = () => findFrom(false);
+  document.getElementById("find-prev").onclick = () => findFrom(true);
+  document.getElementById("find-close").onclick = closeFind;
+  editor.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); openFind(); }
+  });
+
+  document.getElementById("save").addEventListener("click", async () => {
+    await saveNow();
+    const model = { blocks: [] };
+    docState.tabs.forEach((t, i) => {
+      if (i > 0) model.blocks.push({ pageBreak: true });
+      const m = t.id === activeTabId ? collectModel(editor) : collectModelFromHtml(t.html);
+      model.blocks.push(...m.blocks);
+    });
+    const bytes = buildDocxBytes(model);
     const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = title.replace(/[\\/:*?"<>|]/g, "") + ".docx";
+    a.download = docState.title.replace(/[\\/:*?"<>|]/g, "") + ".docx";
     a.click();
     URL.revokeObjectURL(a.href);
-    scheduleSave();
   });
   const updateStatus = () => {
     document.getElementById("status").textContent =
-      wordCount(editor.innerHTML) + " words · changes save automatically" +
+      wordCount(editor.innerHTML) + " words on this page · changes save automatically" +
       (mode() === "cloud" ? " to your account" : "");
   };
   editor.addEventListener("input", updateStatus);
+  scheduleSaveFn = scheduleSave;
+  closeFindFn = closeFind;
+  updateStatusFn = updateStatus;
   updateStatus();
   editor.focus();
 }
 
 /* editor DOM -> model (for .docx export) */
 function firstFamily(css) {
-  return (css || "").replace(/["']/g, "").split(",")[0].trim() || "Calibri";
+  return (css || "").replace(/["']/g, "").split(",")[0].trim().replace(/^'|'$/g, "") || "Calibri";
 }
 function hexColor(rgb) {
   const m = rgb.match(/\d+/g) || [0, 0, 0];
@@ -750,11 +906,11 @@ function blockAlign(el) {
   const a = getComputedStyle(el).textAlign;
   return (a === "start" || a === "-moz-left") ? "left" : a;
 }
-function collectModel(editor) {
+function collectModel(rootEl) {
   const blocks = [];
-  const top = [...editor.childNodes].filter(n => n.nodeType !== 8);
+  const top = [...rootEl.childNodes].filter(n => n.nodeType !== 8);
   const hasBlock = top.some(n => n.nodeType === 1 && /^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE)$/.test(n.tagName));
-  const containers = hasBlock ? top : [editor];
+  const containers = hasBlock ? top : [rootEl];
   for (const container of containers) {
     if (container.nodeType === 3 || !/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE)$/.test(container.tagName)) {
       blocks.push({ align: "left", runs: [{ text: container.textContent, style: styleOf(container) }] });
@@ -778,6 +934,15 @@ function collectModel(editor) {
     blocks.push({ align: blockAlign(container), runs });
   }
   return { blocks };
+}
+function collectModelFromHtml(html) {
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:absolute;left:-9999px;top:0;font-family:Calibri,'Nunito',Arial,sans-serif;font-size:11pt;";
+  holder.innerHTML = html;
+  document.body.appendChild(holder);
+  const model = collectModel(holder);
+  holder.remove();
+  return model;
 }
 
 /* ------------------------------ routing ----------------------------- */

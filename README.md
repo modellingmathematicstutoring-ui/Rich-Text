@@ -13,9 +13,13 @@ browser.
   via "continue without an account", a local browser profile works instead.
 - **Home page** shows every document as a card: title, word count, last
   edited, and a preview. Click to open.
-- **Editor** with fonts, sizes, bold/italic/underline/strikethrough, text
-  color, alignment, undo/redo, and clear formatting. Everything saves
+- **Editor** with fonts (including **Nunito**), sizes, bold/italic/underline/
+  strikethrough, text color, left/center/right/**justify** alignment, undo/redo,
+  clear formatting, and a built-in **find** function (Ctrl+F). Everything saves
   automatically as you type — nothing is lost when you close the tab.
+- **Tabs (pages)**: each document can have multiple pages, Google-Docs style.
+  Add, rename (double-click a tab), and close pages; downloaded .docx files
+  separate pages with real page breaks.
 - **Import .docx**: open an existing Word file on the home page and its text
   and formatting are loaded into a new document, so you can edit it without
   erasing anything.
