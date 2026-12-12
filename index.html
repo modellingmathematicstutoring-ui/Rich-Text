@@ -605,7 +605,7 @@ async function showHome() {
       <button class="btn gold" id="new-btn">＋ New document</button>
     </div>
     <div class="cards">${cards}</div>
-    ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file, and start building your fortune. 💰</div>'}`;
+    ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file. 💰</div>'}`;
   document.getElementById("new-btn").onclick = async () => {
     const doc = { id: uid(), title: "Untitled", created: Date.now(), modified: Date.now(),
                   tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>" }] };
