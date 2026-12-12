@@ -8,57 +8,68 @@
   :root { --bar: #2d3748; --bg: #f7f8fa; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); }
-  header { background: var(--bar); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
-  header h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1; }
-  header button { background: #4a5568; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
-  header button:hover { background: #5a6a80; }
-  #filename { border: 0; border-radius: 6px; padding: 7px 10px; font-size: 13px; width: 170px; background: #1a202c; color: #fff; }
-  .toolbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  header.top { background: var(--bar); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  header.top h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1; cursor: pointer; }
+  header.top .user { font-size: 13px; color: #cbd5e0; }
+  header.top button { background: #4a5568; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  header.top button:hover { background: #5a6a80; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  .auth { max-width: 380px; margin: 8vh auto 0; background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 1px 6px rgba(0,0,0,.09); }
+  .auth h2 { margin: 0 0 6px; font-size: 20px; }
+  .auth p.hint { margin: 0 0 20px; color: #7a8494; font-size: 13px; }
+  .auth label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+  .auth input { width: 100%; border: 1px solid #cbd2d9; border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+  .auth button { margin-top: 20px; width: 100%; background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 12px; font-size: 15px; cursor: pointer; }
+  .auth button:hover { background: #1a202c; }
+  .auth .err { color: #c53030; font-size: 13px; min-height: 18px; margin-top: 10px; }
+  .auth .mode { text-align: center; margin-top: 14px; font-size: 13px; color: #4a5568; }
+  .auth .mode a { color: #2b6cb0; cursor: pointer; }
+
+  .home-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .home-head h2 { font-size: 22px; margin: 0; flex: 1; }
+  .btn { background: var(--bar); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  .btn:hover { background: #1a202c; }
+  .btn.ghost { background: #fff; color: #2d3748; border: 1px solid #cbd2d9; }
+  .btn.ghost:hover { background: #edf0f3; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; position: relative; }
+  .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.14); }
+  .card h3 { margin: 0 0 6px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 26px; }
+  .card .meta { color: #7a8494; font-size: 12px; }
+  .card .preview { color: #4a5568; font-size: 13px; margin-top: 8px; height: 36px; overflow: hidden; }
+  .card .del { position: absolute; top: 10px; right: 10px; border: 0; background: none; color: #a0aec0; font-size: 16px; cursor: pointer; }
+  .card .del:hover { color: #c53030; }
+  .empty { text-align: center; color: #7a8494; padding: 60px 0; }
+
+  .editbar { display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 1px solid #dfe3e8; padding: 10px 16px; }
+  .editbar button.back { background: none; border: 0; font-size: 14px; color: #2b6cb0; cursor: pointer; }
+  .editbar #title { flex: 1; border: 1px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; padding: 8px 10px; background: transparent; }
+  .editbar #title:hover, .editbar #title:focus { border-color: #cbd2d9; background: #fff; outline: none; }
+  .editbar #savedot { font-size: 12px; color: #7a8494; min-width: 60px; text-align: right; }
+  .toolbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .toolbar select, .toolbar input[type=color] { border: 1px solid #cbd2d9; border-radius: 6px; padding: 5px 6px; font-size: 13px; background: #fff; }
   .toolbar button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; min-width: 34px; padding: 5px 9px; font-size: 14px; cursor: pointer; }
   .toolbar button:hover { background: #edf0f3; }
   .toolbar .sep { width: 1px; height: 24px; background: #dfe3e8; margin: 0 4px; }
-  #editor { background: #fff; max-width: 850px; margin: 24px auto; min-height: 65vh; padding: 48px 56px; border-radius: 10px;
+  #editor { background: #fff; max-width: 850px; margin: 24px auto; min-height: 60vh; padding: 48px 56px; border-radius: 10px;
             box-shadow: 0 1px 4px rgba(0,0,0,.08); outline: none;
             font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.45; }
-  #status { text-align: center; color: #7a8494; font-size: 12px; padding: 6px 0 18px; }
+  #status { text-align: center; color: #7a8494; font-size: 12px; padding: 0 0 24px; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Rich Text Writer</h1>
-  <input id="filename" value="Untitled.docx" spellcheck="false">
-  <button id="save">⬇ Save .docx</button>
+<header class="top" id="topbar">
+  <h1 onclick="location.hash='#/home'">Rich Text Writer</h1>
+  <span class="user" id="whoami"></span>
+  <button id="signout" class="hidden">Sign out</button>
 </header>
-<div class="toolbar">
-  <select id="family">
-    <option>Calibri</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option>
-    <option>Courier New</option><option>Verdana</option><option>Comic Sans MS</option><option>Impact</option>
-  </select>
-  <select id="size">
-    <option>8</option><option>9</option><option>10</option><option selected>11</option><option>12</option>
-    <option>14</option><option>16</option><option>18</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option>
-  </select>
-  <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
-  <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-  <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-  <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
-  <input type="color" id="color" value="#000000" title="Text color">
-  <span class="sep"></span>
-  <button data-cmd="justifyLeft" title="Align left">⯇</button>
-  <button data-cmd="justifyCenter" title="Center">≡</button>
-  <button data-cmd="justifyRight" title="Align right">⯈</button>
-  <span class="sep"></span>
-  <button data-cmd="undo" title="Undo">↶</button>
-  <button data-cmd="redo" title="Redo">↷</button>
-  <button data-cmd="removeFormat" title="Clear formatting">✕ Clear</button>
-</div>
-<div id="editor" contenteditable="true" spellcheck="true"></div>
-<div id="status"></div>
+<main id="app"></main>
 
 <script>
 /* ============================ CORE-START ============================ */
-/* Pure logic: no DOM. Builds a real .docx (a ZIP of OOXML parts). */
+/* Pure logic: no DOM. Reads and writes real .docx files (ZIP of OOXML). */
 
 function crc32(bytes) {
   if (!crc32.table) {
@@ -202,59 +213,400 @@ function buildDocxBytes(model) {
   ]);
 }
 
+/* ---- .docx reading (ZIP reader + OOXML -> HTML) ---- */
+
+async function readZipEntry(bytes, nameWanted) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65536); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Not a valid .docx file");
+  const count = dv.getUint16(eocd + 10, true);
+  let ptr = dv.getUint32(eocd + 16, true);
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = dv.getUint16(ptr + 10, true);
+    const compSize = dv.getUint32(ptr + 20, true);
+    const nameLen = dv.getUint16(ptr + 28, true);
+    const extraLen = dv.getUint16(ptr + 30, true);
+    const commentLen = dv.getUint16(ptr + 32, true);
+    const localOff = dv.getUint32(ptr + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    if (name === nameWanted) {
+      const lnLen = dv.getUint16(localOff + 26, true);
+      const leLen = dv.getUint16(localOff + 28, true);
+      const data = bytes.subarray(localOff + 30 + lnLen + leLen, localOff + 30 + lnLen + leLen + compSize);
+      if (method === 0) return data;
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error("Not a Word document (missing content)");
+}
+
+const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+function styleFromRpr(rpr) {
+  const on = tag => {
+    const el = rpr.getElementsByTagNameNS(W_NS, tag)[0];
+    if (!el) return false;
+    const v = el.getAttributeNS(W_NS, "val");
+    return !(v === "0" || v === "false");
+  };
+  const parts = [];
+  const fonts = rpr.getElementsByTagNameNS(W_NS, "rFonts")[0];
+  if (fonts) {
+    const f = fonts.getAttributeNS(W_NS, "ascii");
+    if (f) parts.push(`font-family:${f}`);
+  }
+  if (on("b")) parts.push("font-weight:bold");
+  if (on("i")) parts.push("font-style:italic");
+  const decorations = [];
+  if (on("strike")) decorations.push("line-through");
+  const u = rpr.getElementsByTagNameNS(W_NS, "u")[0];
+  if (u && u.getAttributeNS(W_NS, "val") !== "none") decorations.push("underline");
+  if (decorations.length) parts.push(`text-decoration:${decorations.join(" ")}`);
+  const color = rpr.getElementsByTagNameNS(W_NS, "color")[0];
+  const cv = color ? color.getAttributeNS(W_NS, "val") : null;
+  if (cv && /^[0-9A-Fa-f]{6}$/.test(cv)) parts.push(`color:#${cv}`);
+  const sz = rpr.getElementsByTagNameNS(W_NS, "sz")[0];
+  if (sz) parts.push(`font-size:${parseInt(sz.getAttributeNS(W_NS, "val"), 10) / 2}pt`);
+  return parts.join(";");
+}
+
+/* document.xml text -> HTML for the editor */
+function parseDocumentXml(xmlText) {
+  const dom = new DOMParser().parseFromString(xmlText, "application/xml");
+  const paras = [...dom.getElementsByTagNameNS(W_NS, "p")];
+  return paras.map(p => {
+    const jc = p.getElementsByTagNameNS(W_NS, "jc")[0];
+    const align = jc ? jc.getAttributeNS(W_NS, "val") : null;
+    let inner = "";
+    for (const r of p.getElementsByTagNameNS(W_NS, "r")) {
+      const rpr = r.getElementsByTagNameNS(W_NS, "rPr")[0];
+      const st = rpr ? styleFromRpr(rpr) : "";
+      for (const child of r.getElementsByTagNameNS(W_NS, "t")) {
+        inner += `<span style="${st}">${xmlEscape(child.textContent)}</span>`;
+      }
+      for (const child of r.getElementsByTagNameNS(W_NS, "br")) inner += "<br>";
+      for (const child of r.getElementsByTagNameNS(W_NS, "tab")) inner += "&emsp;";
+    }
+    const pstyle = align && align !== "left" ? ` style="text-align:${align === "both" ? "justify" : align}"` : "";
+    return `<p${pstyle}>${inner || "<br>"}</p>`;
+  }).join("");
+}
+
+async function importDocxHtml(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const xmlBytes = await readZipEntry(bytes, "word/document.xml");
+  return parseDocumentXml(new TextDecoder().decode(xmlBytes));
+}
+
 /* ============================= CORE-END ============================= */
 
-/* ---------- DOM: toolbar, model collection, save, autosave ---------- */
+/* ---------------------- data store (local) ------------------------- */
 
-const editor = document.getElementById("editor");
-const status = document.getElementById("status");
-document.execCommand("styleWithCSS", false, true);
-editor.innerHTML = "<p><br></p>";
+const store = {
+  users() { try { return JSON.parse(localStorage.getItem("rtw-users") || "{}"); } catch (e) { return {}; } },
+  saveUsers(u) { localStorage.setItem("rtw-users", JSON.stringify(u)); },
+  sessionName() { return localStorage.getItem("rtw-session"); },
+  setSession(name) { name ? localStorage.setItem("rtw-session", name) : localStorage.removeItem("rtw-session"); },
+  current() {
+    const name = this.sessionName();
+    const users = this.users();
+    return name && users[name] ? { name, docs: users[name].docs } : null;
+  },
+};
 
-document.querySelectorAll(".toolbar button[data-cmd]").forEach(btn => {
-  btn.addEventListener("mousedown", e => e.preventDefault());
-  btn.addEventListener("click", () => {
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+function migrateOldDraft() {
+  const old = localStorage.getItem("rtw-doc");
+  if (!old) return;
+  localStorage.removeItem("rtw-doc");
+  const user = store.current();
+  if (user && Object.keys(user.docs).length === 0) {
+    const id = uid();
+    user.docs[id] = { id, title: "My first document", html: old, created: Date.now(), modified: Date.now() };
+    const users = store.users();
+    users[user.name].docs = user.docs;
+    store.saveUsers(users);
+  }
+}
+
+/* --------------------------- view helpers -------------------------- */
+
+const app = document.getElementById("app");
+const whoami = document.getElementById("whoami");
+const signoutBtn = document.getElementById("signout");
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function plainPreview(html, max) {
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  const text = div.textContent.replace(/\s+/g, " ").trim();
+  return text.length > max ? text.slice(0, max) + "…" : text;
+}
+
+function wordCount(html) {
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  return div.textContent.split(/\s+/).filter(Boolean).length;
+}
+
+function fmtDate(ts) {
+  return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+/* ----------------------------- auth view ---------------------------- */
+
+let authMode = "signin";
+
+function showAuth() {
+  whoami.textContent = "";
+  signoutBtn.classList.add("hidden");
+  app.innerHTML = `
+    <div class="auth">
+      <h2>${authMode === "signin" ? "Sign in" : "Create your profile"}</h2>
+      <p class="hint">Your profile and documents are kept in this browser — nothing is sent anywhere.</p>
+      <label>Username</label>
+      <input id="auth-user" autocomplete="off" spellcheck="false">
+      <label> PIN (optional — keeps this profile private on shared computers)</label>
+      <input id="auth-pin" type="password" inputmode="numeric" maxlength="8">
+      <button id="auth-go">${authMode === "signin" ? "Sign in" : "Create profile"}</button>
+      <div class="err" id="auth-err"></div>
+      <div class="mode">${authMode === "signin"
+        ? `New here? <a id="auth-switch">Create a profile</a>`
+        : `Already have a profile? <a id="auth-switch">Sign in</a>`}</div>
+    </div>`;
+  document.getElementById("auth-switch").onclick = () => {
+    authMode = authMode === "signin" ? "signup" : "signin";
+    showAuth();
+  };
+  document.getElementById("auth-go").onclick = doAuth;
+  document.getElementById("auth-user").focus();
+}
+
+function doAuth() {
+  const name = document.getElementById("auth-user").value.trim();
+  const pin = document.getElementById("auth-pin").value.trim();
+  const err = document.getElementById("auth-err");
+  if (!name) { err.textContent = "Please enter a username."; return; }
+  const users = store.users();
+  if (authMode === "signin") {
+    if (!users[name]) { err.textContent = "No profile with that name here yet — create one below."; return; }
+    if (users[name].pin && users[name].pin !== pin) { err.textContent = "Wrong PIN."; return; }
+  } else {
+    if (users[name]) { err.textContent = "That profile already exists — sign in instead."; return; }
+    users[name] = { pin, docs: {} };
+  }
+  if (!users[name]) users[name] = { pin, docs: {} };
+  store.saveUsers(users);
+  store.setSession(name);
+  location.hash = "#/home";
+  route();
+}
+
+/* ----------------------------- home view ---------------------------- */
+
+function showHome() {
+  const user = store.current();
+  whoami.textContent = user.name;
+  signoutBtn.classList.remove("hidden");
+  const docs = Object.values(user.docs).sort((a, b) => b.modified - a.modified);
+  const cards = docs.map(d => `
+    <div class="card" onclick="location.hash='#/edit/${d.id}'">
+      <button class="del" title="Delete document" data-del="${d.id}">✕</button>
+      <h3>${escapeHtml(d.title)}</h3>
+      <div class="meta">${wordCount(d.html)} words · edited ${fmtDate(d.modified)}</div>
+      <div class="preview">${escapeHtml(plainPreview(d.html, 90)) || "<i>Empty document</i>"}</div>
+    </div>`).join("");
+  app.innerHTML = `
+    <div class="home-head">
+      <h2>Your documents</h2>
+      <input type="file" id="import-file" accept=".docx" class="hidden">
+      <button class="btn ghost" id="import-btn">⬆ Import .docx</button>
+      <button class="btn" id="new-btn">＋ New document</button>
+    </div>
+    <div class="cards">${cards}</div>
+    ${docs.length ? "" : '<div class="empty">No documents yet — create one, or import an existing .docx file.</div>'}`;
+  document.getElementById("new-btn").onclick = () => {
+    const id = uid();
+    user.docs[id] = { id, title: "Untitled", html: "<p><br></p>", created: Date.now(), modified: Date.now() };
+    persistDocs(user.docs);
+    location.hash = "#/edit/" + id;
+  };
+  document.getElementById("import-btn").onclick = () => document.getElementById("import-file").click();
+  document.getElementById("import-file").onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const html = await importDocxHtml(await file.arrayBuffer());
+      const id = uid();
+      user.docs[id] = {
+        id,
+        title: file.name.replace(/\.docx$/i, ""),
+        html,
+        created: Date.now(),
+        modified: Date.now(),
+      };
+      persistDocs(user.docs);
+      location.hash = "#/edit/" + id;
+    } catch (err) {
+      alert("Could not read that file as a Word document:\n" + err.message);
+    }
+  };
+  app.querySelectorAll("[data-del]").forEach(btn => {
+    btn.onclick = ev => {
+      ev.stopPropagation();
+      const id = btn.dataset.del;
+      if (!confirm("Delete this document permanently?")) return;
+      delete user.docs[id];
+      persistDocs(user.docs);
+      showHome();
+    };
+  });
+}
+
+function persistDocs(docs) {
+  const users = store.users();
+  users[store.sessionName()].docs = docs;
+  store.saveUsers(users);
+}
+
+/* ---------------------------- editor view --------------------------- */
+
+const toolbarHtml = `
+  <div class="toolbar">
+    <select id="family">
+      <option>Calibri</option><option>Arial</option><option>Georgia</option><option>Times New Roman</option>
+      <option>Courier New</option><option>Verdana</option><option>Comic Sans MS</option><option>Impact</option>
+    </select>
+    <select id="size">
+      <option>8</option><option>9</option><option>10</option><option selected>11</option><option>12</option>
+      <option>14</option><option>16</option><option>18</option><option>24</option><option>28</option><option>36</option><option>48</option><option>72</option>
+    </select>
+    <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+    <button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+    <input type="color" id="color" value="#000000" title="Text color">
+    <span class="sep"></span>
+    <button data-cmd="justifyLeft" title="Align left">⯇</button>
+    <button data-cmd="justifyCenter" title="Center">≡</button>
+    <button data-cmd="justifyRight" title="Align right">⯈</button>
+    <span class="sep"></span>
+    <button data-cmd="undo" title="Undo">↶</button>
+    <button data-cmd="redo" title="Redo">↷</button>
+    <button data-cmd="removeFormat" title="Clear formatting">✕ Clear</button>
+  </div>`;
+
+let currentDocId = null;
+let autosaveTimer = null;
+
+function showEditor(docId) {
+  const user = store.current();
+  const doc = user.docs[docId];
+  if (!doc) { location.hash = "#/home"; return; }
+  currentDocId = docId;
+  whoami.textContent = user.name;
+  signoutBtn.classList.remove("hidden");
+  app.innerHTML = `
+    <div class="editbar">
+      <button class="back" onclick="location.hash='#/home'">← Documents</button>
+      <input id="title" value="${escapeHtml(doc.title)}" spellcheck="false">
+      <span id="savedot"></span>
+      <button class="btn" id="save">⬇ Save .docx</button>
+    </div>
+    ${toolbarHtml}
+    <div id="editor" contenteditable="true" spellcheck="true"></div>
+    <div id="status"></div>`;
+  const editor = document.getElementById("editor");
+  const savedot = document.getElementById("savedot");
+  editor.innerHTML = doc.html;
+  document.execCommand("styleWithCSS", false, true);
+
+  const saveNow = () => {
+    const users = store.users();
+    const d = users[store.sessionName()].docs[currentDocId];
+    d.html = editor.innerHTML;
+    d.title = document.getElementById("title").value.trim() || "Untitled";
+    d.modified = Date.now();
+    store.saveUsers(users);
+    savedot.textContent = "Saved ✓";
+  };
+  const scheduleSave = () => {
+    savedot.textContent = "Editing…";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(saveNow, 500);
+  };
+  editor.addEventListener("input", scheduleSave);
+  document.getElementById("title").addEventListener("input", scheduleSave);
+
+  app.querySelectorAll(".toolbar button[data-cmd]").forEach(btn => {
+    btn.addEventListener("mousedown", e => e.preventDefault());
+    btn.addEventListener("click", () => {
+      editor.focus();
+      document.execCommand(btn.dataset.cmd, false, null);
+      scheduleSave();
+    });
+  });
+  document.getElementById("family").addEventListener("change", e => {
     editor.focus();
-    document.execCommand(btn.dataset.cmd, false, null);
-    scheduleAutosave();
+    document.execCommand("fontName", false, e.target.value);
+    scheduleSave();
   });
-});
-
-document.getElementById("family").addEventListener("change", e => {
-  editor.focus();
-  document.execCommand("fontName", false, e.target.value);
-  scheduleAutosave();
-});
-
-document.getElementById("size").addEventListener("change", e => {
-  editor.focus();
-  document.execCommand("fontSize", false, "7");
-  editor.querySelectorAll('font[size="7"]').forEach(f => {
-    const span = document.createElement("span");
-    span.style.fontSize = e.target.value + "pt";
-    while (f.firstChild) span.appendChild(f.firstChild);
-    f.replaceWith(span);
+  document.getElementById("size").addEventListener("change", e => {
+    editor.focus();
+    document.execCommand("fontSize", false, "7");
+    editor.querySelectorAll('font[size="7"]').forEach(f => {
+      const span = document.createElement("span");
+      span.style.fontSize = e.target.value + "pt";
+      while (f.firstChild) span.appendChild(f.firstChild);
+      f.replaceWith(span);
+    });
+    scheduleSave();
   });
-  scheduleAutosave();
-});
-
-document.getElementById("color").addEventListener("input", e => {
+  document.getElementById("color").addEventListener("input", e => {
+    editor.focus();
+    document.execCommand("foreColor", false, e.target.value);
+    scheduleSave();
+  });
+  document.getElementById("save").addEventListener("click", () => {
+    saveNow();
+    const title = document.getElementById("title").value.trim() || "Untitled";
+    const bytes = buildDocxBytes(collectModel(editor));
+    const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = title.replace(/[\\/:*?"<>|]/g, "") + ".docx";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  const updateStatus = () => {
+    document.getElementById("status").textContent =
+      wordCount(editor.innerHTML) + " words · changes save automatically";
+  };
+  editor.addEventListener("input", updateStatus);
+  updateStatus();
   editor.focus();
-  document.execCommand("foreColor", false, e.target.value);
-  scheduleAutosave();
-});
+}
 
+/* editor DOM -> model (for .docx export) */
 function firstFamily(css) {
   return (css || "").replace(/["']/g, "").split(",")[0].trim() || "Calibri";
 }
-
 function hexColor(rgb) {
   const m = rgb.match(/\d+/g) || [0, 0, 0];
   return m.slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
-
 function styleOf(textNode) {
-  const cs = getComputedStyle(textNode.parentElement || editor);
+  const cs = getComputedStyle(textNode.parentElement || document.getElementById("editor"));
   const deco = cs.textDecorationLine || "";
   return {
     family: firstFamily(cs.fontFamily),
@@ -266,19 +618,15 @@ function styleOf(textNode) {
     color: hexColor(cs.color),
   };
 }
-
 function blockAlign(el) {
   const a = getComputedStyle(el).textAlign;
   return (a === "start" || a === "-moz-left") ? "left" : a;
 }
-
-/* editor DOM -> model */
-function collectModel() {
+function collectModel(editor) {
   const blocks = [];
   const top = [...editor.childNodes].filter(n => n.nodeType !== 8);
   const hasBlock = top.some(n => n.nodeType === 1 && /^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE)$/.test(n.tagName));
   const containers = hasBlock ? top : [editor];
-
   for (const container of containers) {
     if (container.nodeType === 3 || !/^(P|DIV|H[1-6]|LI|UL|OL|BLOCKQUOTE)$/.test(container.tagName)) {
       blocks.push({ align: "left", runs: [{ text: container.textContent, style: styleOf(container) }] });
@@ -304,44 +652,27 @@ function collectModel() {
   return { blocks };
 }
 
-function sanitizeName(name) {
-  const base = (name || "").trim().replace(/[\\/:*?"<>|]/g, "");
-  return (base || "Untitled") + (/\.docx$/i.test(base) ? "" : ".docx");
-}
+/* ------------------------------ routing ----------------------------- */
 
-document.getElementById("save").addEventListener("click", () => {
-  const name = sanitizeName(document.getElementById("filename").value);
-  const bytes = buildDocxBytes(collectModel());
-  const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  status.textContent = "Saved " + name;
-});
+signoutBtn.onclick = () => {
+  store.setSession(null);
+  location.hash = "#/home";
+  route();
+};
 
-/* autosave to this browser */
-let autosaveTimer = null;
-function scheduleAutosave() {
+function route() {
   clearTimeout(autosaveTimer);
-  autosaveTimer = setTimeout(() => {
-    try { localStorage.setItem("rtw-doc", editor.innerHTML); } catch (e) {}
-    updateStatus();
-  }, 400);
-}
-editor.addEventListener("input", scheduleAutosave);
-
-function updateStatus() {
-  const text = editor.innerText.replace(/\u00a0/g, " ").trim();
-  status.textContent = text.split(/\s+/).filter(Boolean).length + " words · autosaved in this browser";
+  const hash = location.hash || "#/home";
+  const user = store.current();
+  if (!user) { showAuth(); return; }
+  whoami.textContent = user.name;
+  if (hash.startsWith("#/edit/")) showEditor(hash.slice(7));
+  else showHome();
 }
 
-try {
-  const saved = localStorage.getItem("rtw-doc");
-  if (saved) editor.innerHTML = saved;
-} catch (e) {}
-updateStatus();
+window.addEventListener("hashchange", route);
+migrateOldDraft();
+route();
 </script>
 </body>
 </html>

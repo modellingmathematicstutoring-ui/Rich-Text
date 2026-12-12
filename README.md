@@ -1,20 +1,32 @@
 # Rich Text Writer
 
-Two ways to write formatted Word documents:
+A small writing site for formatted Word documents, plus a desktop version.
 
 ## Web version — no installation
 
-Open **`index.html`** — that's it. It runs in any modern browser (just
-double-click the downloaded file, or serve it via GitHub Pages). Write in the
-page, use the toolbar for fonts, sizes, bold/italic/underline/strikethrough,
-text color, and alignment, then click **Save .docx** to download a genuine
-Word file. Work is autosaved in your browser between visits.
+Open **`index.html`** — that's the whole site, in one file. Double-click the
+downloaded file, or serve it via GitHub Pages, and it runs in any modern
+browser.
 
-No server, no dependencies, no internet needed: the `.docx` generator is
-built in (a minimal ZIP writer + OOXML in vanilla JavaScript).
+- **Sign in** with any username (plus an optional PIN to keep the profile
+  private on shared computers). Each profile keeps its own documents.
+- **Home page** shows every document as a card: title, word count, last
+  edited, and a preview. Click to open.
+- **Editor** with fonts, sizes, bold/italic/underline/strikethrough, text
+  color, alignment, undo/redo, and clear formatting. Everything saves
+  automatically as you type — nothing is lost when you close the tab.
+- **Import .docx**: open an existing Word file on the home page and its text
+  and formatting are loaded into a new document, so you can edit it without
+  erasing anything.
+- **Save .docx** downloads the current document as a real Word file.
 
-The web version creates new documents; to *open and edit* existing `.docx`
-files, use the desktop version below.
+No server, no dependencies, no internet needed: the `.docx` reader and writer
+are built in (a minimal ZIP reader/writer + OOXML in vanilla JavaScript).
+
+Note on sign-in: this is a browser-local profile, not a server account —
+documents are stored in that browser (via localStorage), so they appear on
+the same browser/computer you used. Real cross-device accounts would require
+a backend server, which static hosting like GitHub Pages can't provide.
 
 ## Desktop version
 
