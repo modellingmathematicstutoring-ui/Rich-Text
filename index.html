@@ -231,7 +231,7 @@
   .bldg-plane.p1 { top: 15%; animation-duration: 26s; }
   .bldg-plane.p2 { top: 4%; font-size: 24px; animation-duration: 38s; animation-delay: -17s; }
 
-  .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: fadein .7s ease both; z-index: 2; }
+  .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: fadein .7s ease both; z-index: 2; position: relative; width: 300px; }
   .bldg-mail { font-size: 22px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 6px 12px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
   .bldg-mail:hover { transform: scale(1.14); }
   .bldg-waves { position: relative; width: 56px; height: 20px; margin-top: 2px; }
@@ -354,6 +354,20 @@
   .fw.f3 { left: 50%; margin-left: -7px; top: 95px; animation-delay: .6s; font-size: 13px; }
   @keyframes burst { 0% { transform: scale(.3); opacity: 0; } 30% { opacity: 1; } 60% { transform: scale(1.3) rotate(20deg); opacity: .9; } 100% { transform: scale(.4) rotate(40deg); opacity: 0; } }
   .nye-cheer { display: block; font-size: 16px; margin-top: 6px; }
+  .xmas-lights { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  body.festive-1 .xmas-lights, body.festive-2 .xmas-lights { display: block; }
+  .xmas-lights i { position: absolute; width: 7px; height: 7px; border-radius: 50%; animation: twinkle 1.8s ease-in-out infinite; }
+  .tfw { display: none; position: absolute; bottom: 100%; left: var(--x, 50%); width: 6px; height: 6px; pointer-events: none; z-index: 1; }
+  body.festive-1 .tfw, body.festive-2 .tfw { display: block; }
+  .tfw i { display: block; width: 5px; height: 5px; border-radius: 50%; background: #ffe084; box-shadow: 0 0 8px #ffd24d; opacity: 0; animation: fwrise 3.4s ease-out infinite; animation-delay: var(--d, 0s); }
+  .tfw b { position: absolute; left: 0; top: 0; font-size: 20px; font-style: normal; color: var(--c, #ffd24d); text-shadow: 0 0 10px var(--c, #ffd24d); opacity: 0; animation: fwboom 3.4s ease-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes fwrise { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 36% { transform: translateY(calc(-1 * var(--h, 190px))); opacity: 1; } 44%, 100% { transform: translateY(calc(-1 * var(--h, 190px))); opacity: 0; } }
+  @keyframes fwboom { 0%, 36% { transform: translateY(0) scale(.2); opacity: 0; } 44% { transform: translateY(calc(-1 * var(--h, 190px))) scale(1); opacity: 1; } 60% { transform: translateY(calc(-1 * var(--h, 190px) - 12px)) scale(1.8); opacity: 0; } 100% { opacity: 0; } }
+  body.festive-2 #topnav { position: relative; }
+  body.festive-2 #topnav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 9px; z-index: 5; background: radial-gradient(circle at 7px 4px, #ffd24d 0 2px, transparent 3px) 0 0/28px 9px repeat, repeating-linear-gradient(90deg, #1e5c38 0 14px, #164a2c 14px 28px); }
+  .xmas-snow { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .xmas-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: .85; animation: siteSnow linear infinite; animation-duration: var(--t, 9s); animation-delay: var(--dl, 0s); }
+  @keyframes siteSnow { from { transform: translateY(-2vh); } to { transform: translateY(104vh); } }
   .bldg-loading { color: #dbe7ff; padding: 50px 0; }
   .bldg-back { margin: 14px 0 18px; background: rgba(255,255,255,.9); z-index: 2; }
   .card-archived { opacity: .68; }
@@ -3205,7 +3219,79 @@ function renderTower() {
     };
   });
   root.querySelector("[data-gomail]").onclick = () => { location.hash = "#/mail"; };
+  if (document.body.classList.contains("festive-1")) decorateTower(root);
 }
+
+function decorateTower(root) {
+  const tower = root.querySelector(".bldg-tower");
+  if (tower && !tower.querySelector(".xmas-lights")) {
+    const wrap = document.createElement("div");
+    wrap.className = "xmas-lights";
+    const colors = ["#ffd24d", "#ff5d5d", "#6ee06e", "#6ec6ff"];
+    let n = 0;
+    const add = (x, y) => {
+      const b = document.createElement("i");
+      b.style.left = x;
+      b.style.top = y;
+      b.style.background = colors[n % colors.length];
+      b.style.boxShadow = "0 0 7px " + colors[n % colors.length];
+      b.style.animationDelay = ((n % 8) * 0.22) + "s";
+      wrap.appendChild(b);
+      n++;
+    };
+    for (let x = 3; x <= 97; x += 7) add(x + "%", "22px");
+    for (let y = 14; y <= 92; y += 8) add("4px", y + "%");
+    for (let y = 14; y <= 92; y += 8) add("calc(100% - 11px)", y + "%");
+    tower.appendChild(wrap);
+  }
+  const ant = root.querySelector(".bldg-antenna");
+  if (ant && !ant.querySelector(".tfw")) {
+    const data = [[10, 170, 0, "#ffd24d"], [30, 210, 0.8, "#6ec6ff"], [50, 190, 1.6, "#ff8fb0"], [70, 220, 2.4, "#6ee06e"], [90, 180, 3.0, "#ffd24d"]];
+    data.forEach(([x, h, d, c]) => {
+      const s = document.createElement("span");
+      s.className = "tfw";
+      s.style.setProperty("--x", x + "%");
+      s.style.setProperty("--h", h + "px");
+      s.style.setProperty("--d", d + "s");
+      s.style.setProperty("--c", c);
+      s.innerHTML = "<i></i><b>✦</b>";
+      ant.appendChild(s);
+    });
+  }
+}
+
+const festOverride = parseInt(new URLSearchParams(location.search).get("xmas") || "0", 10);
+function xmasStage() {
+  if (festOverride) return Math.min(festOverride, 2);
+  const mdw = new Intl.DateTimeFormat("en-US", { timeZone: "Australia/Sydney", month: "numeric", day: "numeric" }).format(new Date());
+  const [m, d] = mdw.split("/").map(Number);
+  const md = m * 100 + d;
+  if (md >= 1225 && md <= 1231) return 2;
+  if (md === 1224) return 1;
+  return 0;
+}
+function applyFestive() {
+  const st = xmasStage();
+  document.body.classList.toggle("festive-1", st >= 1);
+  document.body.classList.toggle("festive-2", st >= 2);
+  if (st >= 2 && !document.querySelector(".xmas-snow")) {
+    const snow = document.createElement("div");
+    snow.className = "xmas-snow";
+    for (let k = 0; k < 44; k++) {
+      const f = document.createElement("i");
+      const sz = 3 + (k % 4) * 2;
+      f.style.left = ((k * 23) % 100) + "%";
+      f.style.width = sz + "px";
+      f.style.height = sz + "px";
+      f.style.setProperty("--t", (7 + (k % 5) * 1.7) + "s");
+      f.style.setProperty("--dl", -(k % 9) + "s");
+      snow.appendChild(f);
+    }
+    document.body.appendChild(snow);
+  }
+}
+applyFestive();
+setInterval(applyFestive, 60000);
 
 async function showBuilding() {
   whoami.textContent = accountLabel();
