@@ -389,6 +389,16 @@
   .bldg-loading { color: #dbe7ff; padding: 50px 0; }
   .bldg-back { margin: 14px 0 18px; background: rgba(255,255,255,.9); z-index: 2; }
   .card-archived { opacity: .68; }
+  .home-lights { display: flex; justify-content: space-evenly; padding: 2px 0 8px; position: relative; }
+  .home-lights::before { content: ""; position: absolute; top: 7px; left: 0; right: 0; height: 2px; background: #1e5c38; }
+  .home-lights i { position: relative; z-index: 1; width: 8px; height: 8px; border-radius: 50%; margin-top: 9px; background: #ffd24d; box-shadow: 0 0 6px #ffd24d; animation: twinkle 1.8s ease-in-out infinite; }
+  .home-lights i:nth-child(2n) { background: #ff5d5d; box-shadow: 0 0 6px #ff5d5d; animation-delay: .4s; }
+  .home-lights i:nth-child(3n) { background: #6ee06e; box-shadow: 0 0 6px #6ee06e; animation-delay: .8s; }
+  .home-lights i:nth-child(4n) { background: #6ec6ff; box-shadow: 0 0 6px #6ec6ff; animation-delay: 1.2s; }
+  body.festive-1 .rich-notes::before, body.festive-2 .rich-notes::before { content: "🎄"; margin-right: 6px; }
+  body.festive-1 .home-head h2::after, body.festive-2 .home-head h2::after { content: " ❄️"; }
+  body.festive-2 .cards .card { box-shadow: 0 4px 16px rgba(30, 92, 56, .25); }
+  body.festive-2 .cards .card:hover { box-shadow: 0 6px 22px rgba(214, 158, 46, .4); }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes drift { from { left: -12%; } to { left: 108%; } }
   @keyframes flyby { from { left: -10%; } to { left: 110%; } }
@@ -1810,7 +1820,9 @@ async function showHome(kind) {
       <span class="cash">${meta.emoji}</span>
     </div>`).join("");
   const newLabel = kind === "doc" ? "＋ New document" : kind === "sheet" ? "＋ New spreadsheet" : kind === "form" ? "＋ New questionnaire" : "＋ New presentation";
+  const xmasHead = document.body.classList.contains("festive-1") || document.body.classList.contains("festive-2") ? `<div class="home-lights">${"<i></i>".repeat(24)}</div>` : "";
   app.innerHTML = `
+    ${xmasHead}
     <div class="rich-notes">${meta.notes}</div>
     <div class="home-head">
       <h2>Your ${meta.title.toLowerCase()}</h2>
