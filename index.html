@@ -227,6 +227,10 @@
   .bldg-cloud.c1 { top: 10%; animation-duration: 48s; }
   .bldg-cloud.c2 { top: 26%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
   .bldg-cloud.c3 { top: 6%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
+  .bldg-plane { position: absolute; font-size: 34px; opacity: .95; animation: flyby linear infinite; z-index: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+  .bldg-plane.p1 { top: 15%; animation-duration: 26s; }
+  .bldg-plane.p2 { top: 4%; font-size: 24px; animation-duration: 38s; animation-delay: -17s; }
+
   .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: fadein .7s ease both; z-index: 2; }
   .bldg-mail { font-size: 22px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 6px 12px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
   .bldg-mail:hover { transform: scale(1.14); }
@@ -304,6 +308,8 @@
   .card-archived { opacity: .68; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes drift { from { left: -12%; } to { left: 108%; } }
+  @keyframes flyby { from { left: -10%; } to { left: 110%; } }
+
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes flicker { 0%, 100% { box-shadow: inset 0 0 10px rgba(255,215,64,.25); } 50% { box-shadow: inset 0 0 22px rgba(255,215,64,.65); } }
   @keyframes spinSlow { from { transform: rotate(0); } to { transform: rotate(360deg); } }
@@ -3101,6 +3107,8 @@ async function showBuilding() {
       <div class="bldg-cloud c1">☁️</div>
       <div class="bldg-cloud c2">☁️</div>
       <div class="bldg-cloud c3">☁️</div>
+      <div class="bldg-plane p1">✈️</div>
+      <div class="bldg-plane p2">🛩️</div>
       <h1 class="bldg-title">🏙️ Rich Office Tower</h1>
       <p class="bldg-sub">Click an icon to open that floor.</p>
       <div id="bldg-root" style="flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center;"><div class="bldg-loading">Opening the tower…</div></div>
