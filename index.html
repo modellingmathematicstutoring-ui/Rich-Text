@@ -82,6 +82,8 @@
   .toolbar select, .toolbar input[type=color] { border: 1px solid #cbd2d9; border-radius: 6px; padding: 5px 6px; font-size: 13px; background: #fff; }
   .toolbar button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; min-width: 34px; padding: 5px 9px; font-size: 14px; cursor: pointer; }
   .toolbar button:hover { background: #edf0f3; }
+  .toolbar button.on { background: #ffe9b8; border-color: var(--gold); }
+  #editor.twocol { column-count: 2; column-gap: 44px; column-rule: 1px solid #e2e6ea; }
   .toolbar .sep { width: 1px; height: 24px; background: #dfe3e8; margin: 0 4px; }
   #editor { background: #fff; max-width: 850px; margin: 24px auto; min-height: 60vh; padding: 48px 56px; border-radius: 10px;
             box-shadow: 0 1px 4px rgba(0,0,0,.08); outline: none;
@@ -92,12 +94,17 @@
   .sheetbar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 16px; display: flex; gap: 8px; align-items: center; }
   .sheetbar #cellref { font-size: 13px; font-weight: 700; color: #4a5568; min-width: 48px; text-align: center; border: 1px solid #cbd2d9; border-radius: 6px; padding: 7px 4px; }
   .sheetbar #formula { flex: 1; border: 1px solid #cbd2d9; border-radius: 6px; padding: 8px 10px; font-size: 14px; font-family: ui-monospace, monospace; }
+  .sheetbar label { font-size: 15px; }
+  .sheetbar input[type=color] { width: 42px; height: 34px; border: 1px solid #cbd2d9; border-radius: 6px; padding: 2px; background: #fff; cursor: pointer; }
+  .sheetbar button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  .sheetbar button:hover { background: #edf0f3; }
   #gridwrap { background: #fff; margin: 16px; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: auto; max-height: 70vh; outline: none; }
   #grid { border-collapse: collapse; font-size: 13px; }
   #grid th { background: #f1f3f5; border: 1px solid #dfe3e8; padding: 4px 8px; font-weight: 600; color: #7a8494; position: sticky; top: 0; min-width: 72px; }
   #grid th.rowhead { left: 0; z-index: 2; min-width: 36px; }
   #grid td { border: 1px solid #e2e6ea; padding: 0; height: 26px; min-width: 72px; max-width: 200px; cursor: cell; }
-  #grid td.selected { outline: 2px solid var(--gold); outline-offset: -2px; }
+  #grid td.selected { box-shadow: inset 0 0 0 999px rgba(214,158,46,.16); }
+  #grid td.active { outline: 2px solid var(--gold); outline-offset: -2px; }
   #grid td .val { padding: 4px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
   #grid td .val.num { text-align: right; }
   #grid td input { width: 100%; height: 100%; border: 2px solid var(--gold); padding: 2px 4px; font-size: 13px; outline: none; box-sizing: border-box; }
@@ -111,10 +118,45 @@
   .slide-thumb .del:hover { color: #c53030; }
   .slide-thumb .add { width: 100%; border: 1px dashed #cbd2d9; background: none; border-radius: 8px; padding: 9px; font-size: 13px; cursor: pointer; color: #4a5568; }
   .slide-thumb .add:hover { background: #edf0f3; }
-  #slideCanvas { flex: 1; background: #fff; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.1); padding: 40px 48px; min-height: 56vh; aspect-ratio: 16 / 9; display: flex; flex-direction: column; }
-  #slide-title { border: 0; outline: none; font-size: 28px; font-weight: 700; color: #2d3748; border-bottom: 2px solid transparent; padding: 4px 0; background: transparent; width: 100%; }
-  #slide-title:focus { border-bottom-color: var(--gold); }
-  #slide-body { flex: 1; outline: none; margin-top: 18px; font-size: 17px; line-height: 1.55; color: #4a5568; overflow: auto; }
+  .slidebar { background: #fff; border-bottom: 1px solid #dfe3e8; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .slidebar button, .slidebar select, .slidebar input[type=color] { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 5px 9px; font-size: 13px; cursor: pointer; }
+  .slidebar button:disabled { opacity: .45; cursor: default; }
+  .slidebar button.on { background: #ffe9b8; border-color: var(--gold); }
+  .slidebar button:hover:not(:disabled) { background: #edf0f3; }
+  .slidebar label { font-size: 12px; color: #4a5568; margin-left: 6px; }
+  .slidebar .sep { width: 1px; height: 24px; background: #dfe3e8; margin: 0 4px; }
+  #canvaswrap { flex: 1; overflow: auto; padding-bottom: 8px; }
+  #slideCanvas { position: relative; width: 800px; height: 450px; background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  .sel-el { position: absolute; cursor: move; }
+  .sel-el.selected { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .el-text { width: 100%; height: 100%; overflow: hidden; white-space: pre-wrap; word-break: break-word; outline: none; }
+  .el-text.editing { overflow: auto; cursor: text; box-shadow: 0 0 0 2px rgba(214,158,46,.45); background: rgba(255,255,255,.85); }
+  .handle { position: absolute; right: -7px; bottom: -7px; width: 13px; height: 13px; background: var(--gold); border: 2px solid #fff; border-radius: 4px; cursor: nwse-resize; }
+  .img-el img { width: 100%; height: 100%; object-fit: fill; display: block; pointer-events: none; }
+  #imgside { width: 280px; flex-shrink: 0; background: #fff; border: 1px solid #dfe3e8; border-radius: 10px; padding: 14px; }
+  #imgside h3 { margin: 0 0 8px; font-size: 16px; }
+  #imgside .imgrow { display: flex; gap: 6px; margin-bottom: 8px; }
+  #imgside input { flex: 1; min-width: 0; border: 1px solid #cbd2d9; border-radius: 6px; padding: 7px 8px; font-size: 13px; }
+  #imgside .imgrow button { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  #imgside .imgrow button:hover { background: #edf0f3; }
+  #imgside .hint { font-size: 12px; color: #7a8494; margin: 8px 0; }
+  .uploadbtn { display: block; border: 1px dashed #cbd2d9; border-radius: 8px; padding: 9px; text-align: center; font-size: 13px; cursor: pointer; color: #4a5568; }
+  .uploadbtn:hover { background: #edf0f3; }
+  #presentOverlay { position: fixed; inset: 0; background: #000; z-index: 999; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #presentOverlay.hidden { display: none; }
+  #presentStage { transform-origin: center center; }
+  .pslide { position: relative; width: 800px; height: 450px; overflow: hidden; }
+  .pslide .cv-el { position: absolute; white-space: pre-wrap; word-break: break-word; overflow: hidden; }
+  .pslide img { width: 100%; height: 100%; object-fit: fill; display: block; }
+  @keyframes trFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes trPush { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes trWipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes trCover { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  .pslide.anim-fade { animation: trFade .6s ease both; }
+  .pslide.anim-push { animation: trPush .6s ease both; }
+  .pslide.anim-wipe { animation: trWipe .6s ease both; }
+  .pslide.anim-cover { animation: trCover .6s ease both; }
+  .slide-thumb .chip { width: 11px; height: 11px; border-radius: 3px; border: 1px solid #cbd2d9; display: inline-block; vertical-align: -1px; }
 </style>
 </head>
 <body>
@@ -452,10 +494,23 @@ function computeSheet(cells) {
   return out;
 }
 
-/* cells -> .xlsx bytes */
-function buildXlsxBytes(cells) {
+/* cells -> .xlsx bytes (fills: {ref: "#rrggbb"}) */
+function buildXlsxBytes(cells, fills) {
   const enc = new TextEncoder();
   const computed = computeSheet(cells);
+  fills = fills || {};
+  const fillHexes = [];
+  const fillIdx = {};
+  for (const ref of Object.keys(fills)) {
+    const hex = String(fills[ref] || "").replace("#", "").toUpperCase();
+    if (!/^[0-9A-F]{6}$/.test(hex)) continue;
+    if (!(hex in fillIdx)) { fillIdx[hex] = fillHexes.length; fillHexes.push(hex); }
+  }
+  const styleIdx = {};
+  for (const ref of Object.keys(fills)) {
+    const hex = String(fills[ref] || "").replace("#", "").toUpperCase();
+    if (/^[0-9A-F]{6}$/.test(hex) && hex in fillIdx) styleIdx[ref.toUpperCase()] = 1 + fillIdx[hex];
+  }
   const byRow = {};
   for (const ref of Object.keys(cells)) {
     if (cells[ref] === "" || cells[ref] === undefined) continue;
@@ -469,12 +524,14 @@ function buildXlsxBytes(cells) {
       .sort((a, b) => a.col - b.col)
       .map(c => {
         const v = computed[c.ref];
+        const s = styleIdx[c.ref];
+        const attr = s ? ` s="${s}"` : "";
         if (c.raw.startsWith("=")) {
           const val = typeof v === "number" ? v : 0;
-          return `<c r="${c.ref}"><f>${xmlEscape(c.raw.slice(1))}</f><v>${val}</v></c>`;
+          return `<c r="${c.ref}"${attr}><f>${xmlEscape(c.raw.slice(1))}</f><v>${val}</v></c>`;
         }
-        if (typeof v === "number") return `<c r="${c.ref}"><v>${v}</v></c>`;
-        return `<c r="${c.ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(c.raw)}</t></is></c>`;
+        if (typeof v === "number") return `<c r="${c.ref}"${attr}><v>${v}</v></c>`;
+        return `<c r="${c.ref}"${attr} t="inlineStr"><is><t xml:space="preserve">${xmlEscape(c.raw)}</t></is></c>`;
       })
       .join("");
     rowsXml += `<row r="${row}">${cellsXml}</row>`;
@@ -498,10 +555,14 @@ function buildXlsxBytes(cells) {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
     `<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>` +
-    `<fills count="1"><fill><patternFill patternType="none"/></fill></fills>` +
+    `<fills count="${2 + fillHexes.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>` +
+    fillHexes.map(h => `<fill><patternFill patternType="solid"><fgColor rgb="FF${h}"/><bgColor indexed="64"/></patternFill></fill>`).join("") +
+    `</fills>` +
     `<borders count="1"><border/></borders>` +
     `<cellStyleXfs count="1"><xf/></cellStyleXfs>` +
-    `<cellXfs count="1"><xf xfId="0"/></cellXfs>` +
+    `<cellXfs count="${1 + fillHexes.length}"><xf xfId="0"/>` +
+    fillHexes.map((_, i) => `<xf xfId="0" fillId="${2 + i}" applyFill="1"/>`).join("") +
+    `</cellXfs>` +
     `</styleSheet>`;
   const ct =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -534,35 +595,109 @@ const PPTX_NS =
   `xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ` +
   `xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"`;
 
-function pptxTextBody(lines, size) {
-  const paras = (lines.length ? lines : [""]).map(line =>
-    `<a:p><a:pPr/><a:r><a:rPr lang="en-US" sz="${size}" dirty="0"/><a:t>${xmlEscape(line)}</a:t></a:r></a:p>`).join("");
-  return `<p:txBody><a:bodyPr/><a:lstStyle/>${paras}</p:txBody>`;
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
-function pptxShape(id, name, x, y, cx, cy, lines, size, bold) {
-  return `<p:sp>
-    <p:nvSpPr><p:cNvPr id="${id}" name="${xmlEscape(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>
-    <p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
-      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
-    ${pptxTextBody(lines, size)}
-  </p:sp>`;
+function pptxHex(color) {
+  const m = String(color || "#000000").replace("#", "");
+  return (/^[0-9A-Fa-f]{6}$/.test(m) ? m : "000000").toUpperCase();
 }
 
-/* slides: [{title: string, bodyLines: [string]}] -> .pptx bytes */
+function pptxTransition(t) {
+  switch (t) {
+    case "fade": return '<p:transition spd="med"><p:fade/></p:transition>';
+    case "push": return '<p:transition spd="med"><p:push dir="u"/></p:transition>';
+    case "wipe": return '<p:transition spd="med"><p:wipe dir="l"/></p:transition>';
+    case "cover": return '<p:transition spd="med"><p:cover dir="l"/></p:transition>';
+    default: return "";
+  }
+}
+
+/* 800x450 px slide canvas -> 12192000x6858000 EMU (13.33in x 7.5in) */
+const PPTX_EMU_PER_PX = 15240;
+
+function pptxTextSp(id, el) {
+  const emu = px => Math.round(px * PPTX_EMU_PER_PX);
+  const algn = el.align === "center" ? "ctr" : el.align === "right" ? "r" : el.align === "justify" ? "just" : "l";
+  const lines = String(el.text || "").split("\n");
+  const paras = lines.map(line =>
+    `<a:p><a:pPr algn="${algn}"/>` +
+    `<a:r><a:rPr lang="en-US" sz="${Math.max(10, Math.round((el.size || 18) * 100))}" dirty="0"` +
+    (el.bold ? ` b="1"` : "") + (el.italic ? ` i="1"` : "") + (el.underline ? ` u="sng"` : "") + `>` +
+    `<a:solidFill><a:srgbClr val="${pptxHex(el.color)}"/></a:solidFill></a:rPr>` +
+    `<a:t>${xmlEscape(line)}</a:t></a:r></a:p>`).join("");
+  return `<p:sp>` +
+    `<p:nvSpPr><p:cNvPr id="${id}" name="${xmlEscape(el.name || "Text box")}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+    `<p:spPr><a:xfrm><a:off x="${emu(el.x)}" y="${emu(el.y)}"/><a:ext cx="${emu(el.w)}" cy="${emu(el.h)}"/></a:xfrm>` +
+    `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>` +
+    `<p:txBody><a:bodyPr wrap="square"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+}
+
+function pptxPic(id, rid, el) {
+  const emu = px => Math.round(px * PPTX_EMU_PER_PX);
+  return `<p:pic>` +
+    `<p:nvPicPr><p:cNvPr id="${id}" name="${xmlEscape(el.name || "Image")}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>` +
+    `<p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+    `<p:spPr><a:xfrm><a:off x="${emu(el.x)}" y="${emu(el.y)}"/><a:ext cx="${emu(el.w)}" cy="${emu(el.h)}"/></a:xfrm>` +
+    `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+}
+
+function pptxSlideElements(s) {
+  if (Array.isArray(s.elements)) return s.elements;
+  const els = [];
+  if (s.title) els.push({ type: "text", name: "Title", x: 55, y: 24, w: 690, h: 87, text: s.title, size: 40, bold: true, color: "#000000", align: "left" });
+  if ((s.bodyLines || []).length) els.push({ type: "text", name: "Content", x: 55, y: 120, w: 690, h: 285, text: s.bodyLines.join("\n"), size: 18, color: "#000000", align: "left" });
+  return els;
+}
+
+/* slides: [{bg, transition, elements}] -> .pptx bytes */
 function buildPptxBytes(slides) {
   const enc = new TextEncoder();
-  const slideXmls = slides.map(s => {
-    const bodyLines = s.bodyLines || [];
+  const media = [];
+  const mediaIdx = {};
+  const slideData = slides.map(s => {
+    const els = pptxSlideElements(s);
+    const rels = [];
+    const parts = els.map((el, i) => {
+      if (el.type === "image") {
+        const m = /^data:image\/(png|jpeg|jpg);base64,(.+)$/i.exec(el.data || "");
+        if (!m) return "";
+        const ext = m[1].toLowerCase() === "jpeg" ? "jpg" : m[1].toLowerCase();
+        const key = el.data.slice(-64) + ":" + ext;
+        let name = mediaIdx[key];
+        if (!name) { name = `image${media.length + 1}.${ext}`; mediaIdx[key] = name; media.push({ name, data: base64ToBytes(m[2]) }); }
+        let rid = rels.find(r => r.name === name);
+        if (!rid) { rid = { name, rid: `rIdImg${rels.length + 1}` }; rels.push(rid); }
+        return pptxPic(100 + i, rid.rid, el);
+      }
+      return pptxTextSp(10 + i, el);
+    }).join("");
+    return { parts, rels, bg: s.bg, transition: s.transition };
+  });
+
+  const slideXmls = slideData.map(sd => {
+    const bgWhite = !sd.bg || String(sd.bg).toUpperCase() === "#FFFFFF";
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-      `<p:sld ${PPTX_NS}><p:cSld><p:spTree>` +
+      `<p:sld ${PPTX_NS}><p:cSld>` +
+      (bgWhite ? "" : `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${pptxHex(sd.bg)}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`) +
+      `<p:spTree>` +
       `<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
       `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>` +
       `<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
-      pptxShape(2, "Title", 838200, 365760, 10515600, 1325563, [s.title || ""], 4000, true) +
-      pptxShape(3, "Content", 838200, 1828800, 10515600, 4352040, bodyLines, 1800, false) +
-      `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+      sd.parts +
+      `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>` +
+      pptxTransition(sd.transition) +
+      `</p:sld>`;
   });
+
+  const imgDefaults = [...new Set(media.map(m => m.name.split(".").pop()))]
+    .map(ext => ext === "png"
+      ? `<Default Extension="png" ContentType="image/png"/>`
+      : `<Default Extension="jpg" ContentType="image/jpeg"/>`).join("");
 
   const ct =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
@@ -575,6 +710,7 @@ function buildPptxBytes(slides) {
     `<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>` +
     slides.map((_, i) =>
       `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join("") +
+    imgDefaults +
     `</Types>`;
 
   const rootRels =
@@ -670,6 +806,15 @@ function buildPptxBytes(slides) {
     { name: "ppt/theme/theme1.xml", data: enc.encode(themeXml) },
   ];
   slides.forEach((_, i) => entries.push({ name: `ppt/slides/slide${i + 1}.xml`, data: enc.encode(slideXmls[i]) }));
+  slideData.forEach((sd, i) => {
+    if (!sd.rels.length) return;
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      sd.rels.map(r => `<Relationship Id="${r.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${r.name}"/>`).join("") +
+      `</Relationships>`;
+    entries.push({ name: `ppt/slides/_rels/slide${i + 1}.xml.rels`, data: enc.encode(relsXml) });
+  });
+  media.forEach(m => entries.push({ name: `ppt/media/${m.name}`, data: m.data }));
   return makeZipBytes(entries);
 }
 /* ============================= CORE-END ============================= */
@@ -739,17 +884,31 @@ function normalizeDoc(d) {
   if (out.kind === "sheet") {
     out.title = d.title || "Untitled spreadsheet";
     out.cells = (d.cells && typeof d.cells === "object" && !Array.isArray(d.cells)) ? d.cells : {};
+    out.fills = (d.fills && typeof d.fills === "object" && !Array.isArray(d.fills)) ? d.fills : {};
   } else if (out.kind === "slides") {
     out.title = d.title || "Untitled presentation";
     out.slides = (Array.isArray(d.slides) && d.slides.length)
-      ? d.slides.map(s => ({ id: s.id || uid(), title: s.title || "Slide", body: s.body || "" }))
-      : [{ id: uid(), title: "Slide 1", body: "" }];
+      ? d.slides.map(s => {
+          const sl = {
+            id: s.id || uid(), title: s.title || "Slide", body: s.body || "",
+            bg: s.bg || "#ffffff", transition: s.transition || "",
+            elements: Array.isArray(s.elements) ? s.elements : null,
+          };
+          if (!sl.elements) {
+            const lines = (sl.body || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, "").split("\n").map(x => x.trim()).filter(Boolean);
+            sl.elements = [];
+            if (sl.title) sl.elements.push({ id: uid(), type: "text", x: 60, y: 36, w: 680, h: 64, text: sl.title, size: 28, bold: true, italic: false, underline: false, color: "#2d3748", align: "left" });
+            if (lines.length) sl.elements.push({ id: uid(), type: "text", x: 60, y: 120, w: 680, h: 280, text: lines.join("\n"), size: 17, bold: false, italic: false, underline: false, color: "#4a5568", align: "left" });
+          }
+          return sl;
+        })
+      : [{ id: uid(), title: "Slide 1", body: "", bg: "#ffffff", transition: "", elements: [] }];
   } else {
     out.kind = "doc";
     out.title = d.title || "Untitled";
     out.tabs = (Array.isArray(d.tabs) && d.tabs.length)
-      ? d.tabs.map(t => ({ id: t.id || uid(), title: t.title || "Page", html: t.html || "<p><br></p>" }))
-      : [{ id: uid(), title: "Page 1", html: d.html || "<p><br></p>" }];
+      ? d.tabs.map(t => ({ id: t.id || uid(), title: t.title || "Page", html: t.html || "<p><br></p>", cols: t.cols === 2 ? 2 : 1 }))
+      : [{ id: uid(), title: "Page 1", html: d.html || "<p><br></p>", cols: 1 }];
   }
   return out;
 }
@@ -766,7 +925,7 @@ async function loadDocs() {
 async function persistDoc(doc) {
   const clean = normalizeDoc(doc);
   const payload = { title: clean.title, kind: clean.kind, created: clean.created, modified: clean.modified };
-  if (clean.kind === "sheet") payload.cells = clean.cells;
+  if (clean.kind === "sheet") { payload.cells = clean.cells; payload.fills = clean.fills; }
   else if (clean.kind === "slides") payload.slides = clean.slides;
   else payload.tabs = clean.tabs;
   if (mode() === "cloud") {
@@ -989,7 +1148,7 @@ async function showHome(kind) {
   document.getElementById("new-btn").onclick = async () => {
     let doc;
     if (kind === "sheet") doc = { id: uid(), kind: "sheet", title: "Untitled spreadsheet", cells: {}, created: Date.now(), modified: Date.now() };
-    else if (kind === "slides") doc = { id: uid(), kind: "slides", title: "Untitled presentation", slides: [{ id: uid(), title: "Slide 1", body: "" }], created: Date.now(), modified: Date.now() };
+    else if (kind === "slides") doc = { id: uid(), kind: "slides", title: "Untitled presentation", slides: [{ id: uid(), title: "Slide 1", body: "", bg: "#ffffff", transition: "", elements: [] }], created: Date.now(), modified: Date.now() };
     else doc = { id: uid(), kind: "doc", title: "Untitled", tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>" }], created: Date.now(), modified: Date.now() };
     await persistDoc(doc);
     location.hash = `#/edit/${kind}/${doc.id}`;
@@ -1027,6 +1186,7 @@ function markNav(kind) {
 /* --------------------------- shared editor -------------------------- */
 
 let autosaveTimer = null;
+let applyColsFn = null;
 let scheduleSaveFn = () => {};
 let closeFindFn = () => {};
 let updateStatusFn = () => {};
@@ -1077,6 +1237,8 @@ const toolbarHtml = `
     <button data-cmd="justifyRight" title="Align right">⯈</button>
     <button data-cmd="justifyFull" title="Justify">▤</button>
     <span class="sep"></span>
+    <button id="cols-btn" title="Split the text into two columns">▥ Columns</button>
+    <span class="sep"></span>
     <button id="find-open" title="Find in document (Ctrl+F)">🔍 Find</button>
     <span class="sep"></span>
     <button data-cmd="undo" title="Undo">↶</button>
@@ -1119,6 +1281,7 @@ function renderTabs() {
       if (activeTabId === t.id) {
         activeTabId = docState.tabs[0].id;
         document.getElementById("editor").innerHTML = docState.tabs[0].html;
+        if (applyColsFn) applyColsFn();
       }
       renderTabs();
       scheduleSaveFn();
@@ -1140,6 +1303,7 @@ function switchTab(tabId) {
   const next = docState.tabs.find(t => t.id === tabId);
   editor.innerHTML = next.html;
   closeFindFn();
+  if (applyColsFn) applyColsFn();
   renderTabs();
   updateStatusFn();
   editor.focus();
@@ -1166,6 +1330,22 @@ function showDocEditor(docData) {
   editor.innerHTML = docState.tabs[0].html;
   document.execCommand("styleWithCSS", false, true);
   renderTabs();
+
+  const colsBtn = document.getElementById("cols-btn");
+  const applyCols = () => {
+    const t = docState.tabs.find(x => x.id === activeTabId);
+    const two = !!(t && t.cols === 2);
+    editor.classList.toggle("twocol", two);
+    colsBtn.classList.toggle("on", two);
+  };
+  applyCols();
+  applyColsFn = applyCols;
+  colsBtn.addEventListener("click", () => {
+    const t = docState.tabs.find(x => x.id === activeTabId);
+    t.cols = t.cols === 2 ? 1 : 2;
+    applyCols();
+    scheduleSave();
+  });
 
   const saveNow = async () => {
     const cur = docState.tabs.find(t => t.id === activeTabId);
@@ -1356,6 +1536,9 @@ function showSheetEditor(docData) {
     <div class="sheetbar">
       <span id="cellref">A1</span>
       <input id="formula" placeholder="Enter a value or =A1+B2, =SUM(A1:A5)…" spellcheck="false" autocomplete="off">
+      <label title="Cell colour">🎨</label>
+      <input type="color" id="fillcolor" value="#ffe08a" title="Colour the selected cell(s)">
+      <button id="fillclear" title="Remove colour from the selected cell(s)">✕ No colour</button>
     </div>
     <div id="gridwrap" tabindex="0"><table id="grid"></table></div>
     <div id="status"></div>`;
@@ -1365,6 +1548,8 @@ function showSheetEditor(docData) {
   const gridwrap = document.getElementById("gridwrap");
   let editing = false;
   let suppressFocus = false;
+  let anchorRef = "A1";
+  let dragging = false;
 
   const saveNow = async () => {
     docState.title = document.getElementById("title").value.trim() || "Untitled spreadsheet";
@@ -1400,13 +1585,32 @@ function showSheetEditor(docData) {
     scheduleSave();
   };
 
-  const selectCell = (ref) => {
+  const rangeRefs = () => {
+    const a = parseRef(anchorRef), b = parseRef(selectedRef);
+    if (!a || !b) return [selectedRef];
+    const out = [];
+    for (let c = Math.min(a.col, b.col); c <= Math.max(a.col, b.col); c++)
+      for (let r = Math.min(a.row, b.row); r <= Math.max(a.row, b.row); r++)
+        out.push(colLetters(c) + r);
+    return out;
+  };
+
+  const paintSelection = () => {
+    const refs = new Set(rangeRefs());
+    document.querySelectorAll("#grid td").forEach(td => {
+      td.classList.toggle("selected", refs.has(td.dataset.ref));
+      td.classList.toggle("active", td.dataset.ref === selectedRef);
+    });
+    const td = document.querySelector(`#grid td[data-ref="${selectedRef}"]`);
+    if (td) td.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+
+  const selectCell = (ref, extend) => {
     selectedRef = ref;
+    if (!extend) anchorRef = ref;
     cellref.textContent = ref;
     formula.value = docState.cells[ref] !== undefined ? String(docState.cells[ref]) : "";
-    document.querySelectorAll("#grid td.selected").forEach(td => td.classList.remove("selected"));
-    const td = document.querySelector(`#grid td[data-ref="${ref}"]`);
-    if (td) { td.classList.add("selected"); td.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    paintSelection();
     if (!suppressFocus) gridwrap.focus({ preventScroll: true });
   };
 
@@ -1460,39 +1664,56 @@ function showSheetEditor(docData) {
         const ref = colLetters(c) + r;
         const v = computed[ref] !== undefined ? computed[ref] : "";
         const isNum = typeof v === "number";
-        html += `<td data-ref="${ref}"><span class="val ${isNum ? "num" : ""}">${escapeHtml(String(v))}</span></td>`;
+        const fill = docState.fills && docState.fills[ref];
+        html += `<td data-ref="${ref}"${fill ? ` style="background:${escapeHtml(fill)}"` : ""}><span class="val ${isNum ? "num" : ""}">${escapeHtml(String(v))}</span></td>`;
       }
       html += "</tr>";
     }
     document.getElementById("grid").innerHTML = html;
     document.querySelectorAll("#grid td").forEach(td => {
-      td.addEventListener("click", () => selectCell(td.dataset.ref));
-      td.addEventListener("dblclick", () => { selectCell(td.dataset.ref); startEdit(td); });
+      td.addEventListener("mousedown", e => {
+        if (editing || e.button !== 0) return;
+        selectCell(td.dataset.ref, e.shiftKey);
+        dragging = true;
+      });
+      td.addEventListener("mouseenter", () => {
+        if (!dragging || editing) return;
+        if (td.dataset.ref !== selectedRef) selectCell(td.dataset.ref, true);
+      });
+      td.addEventListener("dblclick", () => { selectCell(td.dataset.ref, false); startEdit(td); });
     });
     selectCell(selectedRef);
   };
+
+  document.addEventListener("mouseup", () => { dragging = false; });
 
   gridwrap.addEventListener("keydown", e => {
     if (editing) return;
     const p = parseRef(selectedRef);
     const { rows, cols } = dims();
-    const move = (dc, dr) => {
+    const move = (dc, dr, extend) => {
       const nc = Math.max(1, Math.min(cols, p.col + dc));
       const nr = Math.max(1, Math.min(rows, p.row + dr));
       e.preventDefault();
-      selectCell(colLetters(nc) + nr);
+      selectCell(colLetters(nc) + nr, extend);
     };
-    if (e.key === "ArrowUp") move(0, -1);
-    else if (e.key === "ArrowDown") move(0, 1);
-    else if (e.key === "ArrowLeft") move(-1, 0);
-    else if (e.key === "ArrowRight") move(1, 0);
-    else if (e.key === "Tab") { e.preventDefault(); move(e.shiftKey ? -1 : 1, 0); }
+    if (e.key === "ArrowUp") move(0, -1, e.shiftKey);
+    else if (e.key === "ArrowDown") move(0, 1, e.shiftKey);
+    else if (e.key === "ArrowLeft") move(-1, 0, e.shiftKey);
+    else if (e.key === "ArrowRight") move(1, 0, e.shiftKey);
+    else if (e.key === "Tab") { e.preventDefault(); move(e.shiftKey ? -1 : 1, 0, false); }
     else if (e.key === "Enter" || e.key === "F2") {
       e.preventDefault();
       const td = document.querySelector(`#grid td[data-ref="${selectedRef}"]`);
       if (td) startEdit(td);
     }
-    else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); commitCell(selectedRef, ""); }
+    else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      const refs = rangeRefs();
+      refs.forEach(r => delete docState.cells[r]);
+      renderGrid();
+      scheduleSave();
+    }
     else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       const td = document.querySelector(`#grid td[data-ref="${selectedRef}"]`);
@@ -1506,10 +1727,21 @@ function showSheetEditor(docData) {
       commitCell(selectedRef, formula.value);
     }
   });
+  document.getElementById("fillcolor").addEventListener("input", e => {
+    const hex = e.target.value.toUpperCase();
+    rangeRefs().forEach(r => { docState.fills[r] = hex; });
+    renderGrid();
+    scheduleSave();
+  });
+  document.getElementById("fillclear").addEventListener("click", () => {
+    rangeRefs().forEach(r => { delete docState.fills[r]; });
+    renderGrid();
+    scheduleSave();
+  });
   document.getElementById("title").addEventListener("input", scheduleSave);
   document.getElementById("save").addEventListener("click", async () => {
     await saveNow();
-    downloadBytes(buildXlsxBytes(docState.cells), safeFilename(docState.title) + ".xlsx");
+    downloadBytes(buildXlsxBytes(docState.cells, docState.fills), safeFilename(docState.title) + ".xlsx");
   });
   renderGrid();
   updateStatusFn = () => {
@@ -1533,25 +1765,67 @@ function htmlToLines(html) {
 function showSlidesEditor(docData) {
   docState = normalizeDoc(docData);
   activeSlideId = docState.slides[0].id;
+  let selectedElId = null;
+  let presentIdx = -1;
   app.innerHTML = `
     ${editbarHtml("slides", docState, "DOWNLOAD PRESENTATION")}
+    <div class="slidebar">
+      <button id="add-textbox">＋ Text box</button>
+      <button id="el-bold" title="Bold"><b>B</b></button>
+      <button id="el-italic" title="Italic"><i>I</i></button>
+      <button id="el-underline" title="Underline"><u>U</u></button>
+      <input type="color" id="el-color" value="#222222" title="Text colour">
+      <select id="el-size" title="Text size">
+        <option>12</option><option>14</option><option>16</option><option>18</option><option>20</option>
+        <option>24</option><option>28</option><option>32</option><option selected>40</option><option>48</option><option>60</option><option>72</option>
+      </select>
+      <select id="el-align" title="Text alignment">
+        <option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option>
+      </select>
+      <span class="sep"></span>
+      <label>Background</label><input type="color" id="slide-bg" value="#ffffff" title="Slide background colour">
+      <label>Transition</label>
+      <select id="slide-transition" title="Transition when presenting">
+        <option value="">None</option><option value="fade">Fade</option><option value="push">Push up</option>
+        <option value="wipe">Wipe</option><option value="cover">Slide in</option>
+      </select>
+      <span class="sep"></span>
+      <button id="open-images">🖼 Images</button>
+      <button id="present-btn">▶ Present</button>
+      <button id="el-delete" title="Delete selected box">🗑</button>
+    </div>
     <div class="slides-shell">
       <div id="slideList"></div>
-      <div id="slideCanvas">
-        <input id="slide-title" placeholder="Slide title" spellcheck="false">
-        <div id="slide-body" contenteditable="true" spellcheck="true"></div>
+      <div id="canvaswrap"><div id="slideCanvas"></div></div>
+      <div id="imgside" class="hidden">
+        <h3>🖼 Images</h3>
+        <p class="hint">Search Google Images in a new tab, right-click the picture you want, choose “Copy image address”, and paste it below. Or upload a picture from your device.</p>
+        <div class="imgrow"><input id="img-query" placeholder="Search term…" spellcheck="false"><button id="img-search">🔍</button></div>
+        <div class="imgrow"><input id="img-url" placeholder="Paste image address…" spellcheck="false"><button id="img-add">Add</button></div>
+        <label class="uploadbtn">⬆ Upload a picture<input type="file" id="img-file" accept="image/*" class="hidden"></label>
+        <p class="hint">Uploaded pictures are stored inside the presentation. Pictures added by web address may not appear in downloaded .pptx files.</p>
       </div>
     </div>
-    <div id="status"></div>`;
+    <div id="status"></div>
+    <div id="presentOverlay" class="hidden"><div id="presentStage"></div></div>`;
+
   const savedot = document.getElementById("savedot");
-  const titleInput = document.getElementById("slide-title");
-  const bodyEl = document.getElementById("slide-body");
+  const canvas = document.getElementById("slideCanvas");
+  const overlay = document.getElementById("presentOverlay");
+  const stage = document.getElementById("presentStage");
 
   const currentSlide = () => docState.slides.find(s => s.id === activeSlideId);
+  const selectedEl = () => {
+    const s = currentSlide();
+    return s ? s.elements.find(e => e.id === selectedElId) : null;
+  };
 
   const saveNow = async () => {
     const s = currentSlide();
-    if (s) { s.title = titleInput.value.trim() || "Slide"; s.body = bodyEl.innerHTML; }
+    if (s) {
+      const first = s.elements.find(e => e.type === "text");
+      s.title = (first && first.text.trim().slice(0, 60)) || s.title || "Slide";
+    }
     docState.title = document.getElementById("title").value.trim() || "Untitled presentation";
     docState.modified = Date.now();
     try {
@@ -1568,11 +1842,40 @@ function showSlidesEditor(docData) {
   };
   scheduleSaveFn = scheduleSave;
 
+  /* ---------- rendering ---------- */
+
+  const elInner = el => el.type === "text"
+    ? `<div class="el-text" style="font-size:${el.size}pt;font-weight:${el.bold ? 700 : 400};font-style:${el.italic ? "italic" : "normal"};text-decoration:${el.underline ? "underline" : "none"};color:${escapeHtml(el.color)};text-align:${escapeHtml(el.align)};">${escapeHtml(el.text)}</div>`
+    : `<img src="${escapeHtml(el.src || el.data)}" draggable="false" alt="">`;
+
+  const editorElsHtml = s => s.elements.map(el => `
+    <div class="sel-el ${el.type === "image" ? "img-el" : ""} ${el.id === selectedElId ? "selected" : ""}" data-el="${el.id}"
+         style="left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;">
+      ${elInner(el)}
+      <div class="handle" data-handle="${el.id}" title="Drag to resize"></div>
+    </div>`).join("");
+
+  const presentElsHtml = s => s.elements.map(el => `
+    <div class="cv-el" style="left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;">
+      ${elInner(el)}
+    </div>`).join("");
+
+  const renderCanvas = () => {
+    const s = currentSlide();
+    canvas.style.background = s.bg || "#ffffff";
+    canvas.innerHTML = editorElsHtml(s);
+  };
+
+  const positionEl = el => {
+    const div = canvas.querySelector(`[data-el="${el.id}"]`);
+    if (div) { div.style.left = el.x + "px"; div.style.top = el.y + "px"; div.style.width = el.w + "px"; div.style.height = el.h + "px"; }
+  };
+
   const renderList = () => {
     const list = document.getElementById("slideList");
     list.innerHTML = docState.slides.map((s, i) => `
       <div class="slide-thumb ${s.id === activeSlideId ? "active" : ""}" data-slide="${s.id}">
-        <span><span class="num">${i + 1}</span>${escapeHtml(s.title || "Slide")}</span>
+        <span><span class="num">${i + 1}</span><span class="chip" style="background:${escapeHtml(s.bg || "#ffffff")}"></span>${escapeHtml(s.title || "Slide")}</span>
         <button class="del" data-delslide="${s.id}" title="Delete slide">✕</button>
       </div>`).join("") + `<button class="add" id="addslide">＋ Slide</button>`;
     list.querySelectorAll("[data-slide]").forEach(el => {
@@ -1594,38 +1897,299 @@ function showSlidesEditor(docData) {
       };
     });
     list.querySelector("#addslide").onclick = () => {
-      const s = { id: uid(), title: `Slide ${docState.slides.length + 1}`, body: "" };
+      const s = { id: uid(), title: `Slide ${docState.slides.length + 1}`, body: "", bg: currentSlide().bg || "#ffffff", transition: "", elements: [] };
       docState.slides.push(s);
       activeSlideId = s.id;
       loadSlide();
       renderList();
       scheduleSave();
-      titleInput.focus();
     };
   };
 
-  const loadSlide = () => {
+  const syncSlideControls = () => {
     const s = currentSlide();
-    titleInput.value = s.title;
-    bodyEl.innerHTML = s.body || "";
+    document.getElementById("slide-bg").value = s.bg || "#ffffff";
+    document.getElementById("slide-transition").value = s.transition || "";
+  };
+
+  const loadSlide = () => {
+    selectedElId = null;
+    renderCanvas();
+    syncSlideControls();
+    syncToolbar();
   };
 
   const switchSlide = (id) => {
-    const s = currentSlide();
-    if (s) { s.title = titleInput.value.trim() || "Slide"; s.body = bodyEl.innerHTML; }
     activeSlideId = id;
     loadSlide();
     renderList();
   };
 
-  titleInput.addEventListener("input", scheduleSave);
-  bodyEl.addEventListener("input", scheduleSave);
+  /* ---------- toolbar ---------- */
+
+  const syncToolbar = () => {
+    const el = selectedEl();
+    const isText = el && el.type === "text";
+    document.getElementById("el-color").disabled = !isText;
+    document.getElementById("el-size").disabled = !isText;
+    document.getElementById("el-align").disabled = !isText;
+    ["el-bold", "el-italic", "el-underline"].forEach(id => document.getElementById(id).disabled = !isText);
+    if (isText) {
+      document.getElementById("el-color").value = el.color;
+      document.getElementById("el-size").value = String(el.size);
+      document.getElementById("el-align").value = el.align;
+      document.getElementById("el-bold").classList.toggle("on", !!el.bold);
+      document.getElementById("el-italic").classList.toggle("on", !!el.italic);
+      document.getElementById("el-underline").classList.toggle("on", !!el.underline);
+    } else {
+      ["el-bold", "el-italic", "el-underline"].forEach(id => document.getElementById(id).classList.remove("on"));
+    }
+  };
+
+  const selectEl = (id) => {
+    selectedElId = id;
+    canvas.querySelectorAll(".sel-el").forEach(d => d.classList.toggle("selected", d.dataset.el === id));
+    syncToolbar();
+  };
+
+  const styleSel = patch => {
+    const el = selectedEl();
+    if (!el || el.type !== "text") return;
+    Object.assign(el, patch);
+    renderCanvas();
+    scheduleSave();
+  };
+
+  document.getElementById("add-textbox").onclick = () => {
+    const s = currentSlide();
+    const el = { id: uid(), type: "text", x: 120, y: 120 + (s.elements.length % 4) * 30, w: 420, h: 70,
+                 text: "Your text here", size: 20, bold: false, italic: false, underline: false, color: "#222222", align: "left" };
+    s.elements.push(el);
+    renderCanvas();
+    selectEl(el.id);
+    scheduleSave();
+    startTextEdit(el);
+  };
+  document.getElementById("el-bold").onclick = () => { const el = selectedEl(); if (el) styleSel({ bold: !el.bold }); };
+  document.getElementById("el-italic").onclick = () => { const el = selectedEl(); if (el) styleSel({ italic: !el.italic }); };
+  document.getElementById("el-underline").onclick = () => { const el = selectedEl(); if (el) styleSel({ underline: !el.underline }); };
+  document.getElementById("el-color").addEventListener("input", e => styleSel({ color: e.target.value }));
+  document.getElementById("el-size").addEventListener("change", e => styleSel({ size: parseInt(e.target.value, 10) || 18 }));
+  document.getElementById("el-align").addEventListener("change", e => styleSel({ align: e.target.value }));
+  document.getElementById("slide-bg").addEventListener("input", e => {
+    const s = currentSlide();
+    s.bg = e.target.value;
+    canvas.style.background = s.bg;
+    renderList();
+    scheduleSave();
+  });
+  document.getElementById("slide-transition").addEventListener("change", e => {
+    currentSlide().transition = e.target.value;
+    scheduleSave();
+  });
+  document.getElementById("el-delete").onclick = () => {
+    const s = currentSlide();
+    if (!selectedElId) return;
+    s.elements = s.elements.filter(e => e.id !== selectedElId);
+    selectedElId = null;
+    renderCanvas();
+    syncToolbar();
+    scheduleSave();
+  };
   document.getElementById("title").addEventListener("input", scheduleSave);
+
+  /* ---------- drag / resize / edit on the canvas ---------- */
+
+  const startTextEdit = (el) => {
+    const div = canvas.querySelector(`[data-el="${el.id}"] .el-text`);
+    if (!div) return;
+    div.classList.add("editing");
+    div.contentEditable = "true";
+    div.focus();
+    const sel = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(div);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  };
+
+  canvas.addEventListener("dblclick", e => {
+    const elDiv = e.target.closest(".sel-el");
+    if (!elDiv) return;
+    const el = currentSlide().elements.find(x => x.id === elDiv.dataset.el);
+    if (!el || el.type !== "text") return;
+    startTextEdit(el);
+  });
+
+  canvas.addEventListener("blur", e => {
+    if (!e.target.classList || !e.target.classList.contains("el-text")) return;
+    const elDiv = e.target.closest(".sel-el");
+    if (!elDiv) return;
+    const el = currentSlide().elements.find(x => x.id === elDiv.dataset.el);
+    if (!el) return;
+    e.target.contentEditable = "false";
+    e.target.classList.remove("editing");
+    const newText = e.target.innerText.replace(/\u00a0/g, " ").replace(/\n{3,}/g, "\n\n");
+    if (newText !== el.text) { el.text = newText; scheduleSave(); }
+    renderList();
+  }, true);
+
+  let drag = null;
+  canvas.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    if (e.target.closest(".el-text.editing")) return;
+    const handle = e.target.closest(".handle");
+    const elDiv = e.target.closest(".sel-el");
+    if (!elDiv) { selectEl(null); return; }
+    const el = currentSlide().elements.find(x => x.id === elDiv.dataset.el);
+    if (!el) return;
+    selectEl(el.id);
+    if (e.target.closest(".el-text") && el.type === "text") return;
+    e.preventDefault();
+    drag = handle
+      ? { mode: "resize", el, sx: e.clientX, sy: e.clientY, ox: el.x, oy: el.y, ow: el.w, oh: el.h }
+      : { mode: "move", el, sx: e.clientX, sy: e.clientY, ox: el.x, oy: el.y };
+  });
+  document.addEventListener("mousemove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (drag.mode === "move") {
+      drag.el.x = Math.round(Math.max(-drag.el.w + 60, Math.min(760, drag.ox + dx)));
+      drag.el.y = Math.round(Math.max(0, Math.min(410, drag.oy + dy)));
+    } else {
+      drag.el.w = Math.round(Math.max(40, Math.min(800 - drag.el.x, drag.ow + dx)));
+      drag.el.h = Math.round(Math.max(24, Math.min(450 - drag.el.y, drag.oh + dy)));
+    }
+    positionEl(drag.el);
+  });
+  document.addEventListener("mouseup", () => {
+    if (drag) { drag = null; scheduleSave(); }
+  });
+
+  /* ---------- images sidebar ---------- */
+
+  const imgside = document.getElementById("imgside");
+  document.getElementById("open-images").onclick = () => imgside.classList.toggle("hidden");
+  const addImageEl = (src, data) => {
+    const s = currentSlide();
+    const el = { id: uid(), type: "image", x: 200, y: 120, w: 400, h: 260, src: src || "", data: data || "" };
+    s.elements.push(el);
+    renderCanvas();
+    selectEl(el.id);
+    scheduleSave();
+  };
+  document.getElementById("img-search").onclick = () => {
+    const q = document.getElementById("img-query").value.trim();
+    if (q) window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q), "_blank");
+  };
+  document.getElementById("img-query").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("img-search").click();
+  });
+  document.getElementById("img-add").onclick = () => {
+    const url = document.getElementById("img-url").value.trim();
+    if (url) { addImageEl(url, ""); document.getElementById("img-url").value = ""; }
+  };
+  document.getElementById("img-url").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("img-add").click();
+  });
+  document.getElementById("img-file").onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 900;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        const data = c.toDataURL("image/jpeg", 0.82);
+        addImageEl(data, data);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  /* ---------- present mode ---------- */
+
+  const fitPresent = () => {
+    const k = Math.min(window.innerWidth / 840, window.innerHeight / 500);
+    stage.style.transform = `scale(${Math.min(k, 1.6)})`;
+  };
+  const renderPresent = () => {
+    const s = docState.slides[presentIdx];
+    const t = s.transition || "none";
+    stage.innerHTML = `<div class="pslide anim-${t}" style="background:${escapeHtml(s.bg || "#ffffff")}">${presentElsHtml(s)}</div>`;
+    document.getElementById("status").textContent = `Presenting slide ${presentIdx + 1} of ${docState.slides.length} — arrows or click to move, Esc to exit`;
+  };
+  const presentKey = e => {
+    if (presentIdx < 0) return;
+    if (e.key === "Escape") { closePresent(); }
+    else if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "PageDown") {
+      e.preventDefault();
+      if (presentIdx < docState.slides.length - 1) { presentIdx++; renderPresent(); }
+    }
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+      e.preventDefault();
+      if (presentIdx > 0) { presentIdx--; renderPresent(); }
+    }
+  };
+  const closePresent = () => {
+    presentIdx = -1;
+    overlay.classList.add("hidden");
+    document.removeEventListener("keydown", presentKey);
+    document.getElementById("status").textContent = "";
+    updateStatus();
+  };
+  document.getElementById("present-btn").onclick = () => {
+    presentIdx = docState.slides.indexOf(currentSlide());
+    overlay.classList.remove("hidden");
+    fitPresent();
+    renderPresent();
+    document.addEventListener("keydown", presentKey);
+  };
+  overlay.addEventListener("click", e => {
+    if (presentIdx < 0) return;
+    if (e.clientX > window.innerWidth / 3) {
+      if (presentIdx < docState.slides.length - 1) { presentIdx++; renderPresent(); }
+    } else {
+      if (presentIdx > 0) { presentIdx--; renderPresent(); }
+    }
+  });
+  window.addEventListener("resize", fitPresent);
+
+  /* ---------- download ---------- */
+
+  const urlToDataUrl = async url => {
+    try {
+      const r = await fetch(url, { mode: "cors" });
+      const b = await r.blob();
+      return await new Promise(res => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.onerror = () => res("");
+        fr.readAsDataURL(b);
+      });
+    } catch (err) { return ""; }
+  };
+
   document.getElementById("save").addEventListener("click", async () => {
     await saveNow();
-    const slides = docState.slides.map(s => ({ title: s.title, bodyLines: htmlToLines(s.body) }));
+    for (const s of docState.slides) {
+      for (const el of s.elements) {
+        if (el.type === "image" && !el.data && el.src && !el.src.startsWith("data:")) {
+          el.data = await urlToDataUrl(el.src);
+        }
+      }
+    }
+    const slides = docState.slides.map(s => ({ bg: s.bg, transition: s.transition, elements: s.elements }));
     downloadBytes(buildPptxBytes(slides), safeFilename(docState.title) + ".pptx");
   });
+
   const updateStatus = () => {
     document.getElementById("status").textContent =
       `${docState.slides.length} slide(s) · changes save automatically` +
@@ -1635,7 +2199,6 @@ function showSlidesEditor(docData) {
   renderList();
   loadSlide();
   updateStatus();
-  titleInput.focus();
 }
 
 /* ------------------------------ routing ----------------------------- */
