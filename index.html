@@ -2968,7 +2968,7 @@ function floorHtml(kind, i) {
   const n = towerDocs.filter(d => (d.kind || "doc") === kind).length;
   if (towerOpen === kind) {
     return `
-      <div class="bldg-floor open">
+      <div class="bldg-floor open" style="animation:none; opacity:1">
         <div class="fl-int">
           <div class="fl-head">
             <span class="bldg-win">${meta.emoji}</span>
@@ -2982,7 +2982,7 @@ function floorHtml(kind, i) {
       </div>`;
   }
   return `
-    <div class="bldg-floor" style="animation-delay:${(0.08 * i).toFixed(2)}s${towerOpen ? "; animation:none" : ""}" data-openfloor="${kind}">
+    <div class="bldg-floor" style="animation-delay:${(0.08 * i).toFixed(2)}s${towerOpen ? "; animation:none; opacity:1" : ""}" data-openfloor="${kind}">
       <span class="bldg-win">${meta.emoji}</span>
       <span class="bldg-label">${meta.title}</span>
       <span class="bldg-count">${n} inside</span>
@@ -3003,7 +3003,7 @@ function lobbyHtml() {
         </div>`;
     }).join("");
     return `
-      <div class="bldg-floor open lobby">
+      <div class="bldg-floor open lobby" style="animation:none; opacity:1">
         <div class="fl-int">
           <div class="fl-head">
             <span class="bldg-win">🛎️</span>
