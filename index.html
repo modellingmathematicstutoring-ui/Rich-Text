@@ -1629,14 +1629,7 @@ async function showHome(kind) {
     </div>
     <div class="cards">${cards}</div>
     ${docs.length ? "" : `<div class="empty">${meta.empty}</div>`}`;
-  document.getElementById("app-btn").onclick = () => {
-    if (deferredInstall) {
-      deferredInstall.prompt();
-      deferredInstall.userChoice.finally(() => { deferredInstall = null; });
-      return;
-    }
-    showAppModal();
-  };
+  document.getElementById("app-btn").onclick = getTheApp;
   document.getElementById("new-btn").onclick = async () => {
     let doc;
     if (kind === "sheet") doc = { id: uid(), kind: "sheet", title: "Untitled spreadsheet", cells: {}, created: Date.now(), modified: Date.now() };
@@ -1690,6 +1683,7 @@ function editbarHtml(kind, doc, downloadLabel) {
       <button class="back" onclick="location.hash='#/home/${kind}'">← ${KIND_META[kind].title}</button>
       <input id="title" value="${escapeHtml(doc.title)}" spellcheck="false">
       <span id="savedot"></span>
+      <button class="btn ghost" id="editbar-app" title="Get the Rich Office app" onclick="getTheApp()">📲</button>
       <button class="btn gold" id="save">⬇ ${downloadLabel}</button>
     </div>`;
 }
@@ -3142,6 +3136,15 @@ window.addEventListener("beforeinstallprompt", e => {
   deferredInstall = e;
 });
 window.addEventListener("appinstalled", () => { deferredInstall = null; });
+
+function getTheApp() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.finally(() => { deferredInstall = null; });
+    return;
+  }
+  showAppModal();
+}
 
 function showAppModal() {
   const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
