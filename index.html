@@ -156,6 +156,8 @@
   .pslide.anim-push { animation: trPush .6s ease both; }
   .pslide.anim-wipe { animation: trWipe .6s ease both; }
   .pslide.anim-cover { animation: trCover .6s ease both; }
+  .slide-thumb.dragging { opacity: .45; }
+  .slide-thumb.dragover { border-color: var(--gold); border-style: dashed; }
   .slide-thumb .chip { width: 11px; height: 11px; border-radius: 3px; border: 1px solid #cbd2d9; display: inline-block; vertical-align: -1px; }
 </style>
 </head>
@@ -1767,6 +1769,7 @@ function showSlidesEditor(docData) {
   activeSlideId = docState.slides[0].id;
   let selectedElId = null;
   let presentIdx = -1;
+  let dragSlideId = null;
   app.innerHTML = `
     ${editbarHtml("slides", docState, "DOWNLOAD PRESENTATION")}
     <div class="slidebar">
@@ -1883,6 +1886,39 @@ function showSlidesEditor(docData) {
         if (ev.target.closest("[data-delslide]")) return;
         switchSlide(el.dataset.slide);
       };
+      el.draggable = true;
+      el.addEventListener("dragstart", e => {
+        dragSlideId = el.dataset.slide;
+        el.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        try { e.dataTransfer.setData("text/plain", dragSlideId); } catch (err) {}
+      });
+      el.addEventListener("dragend", () => {
+        el.classList.remove("dragging");
+        list.querySelectorAll(".slide-thumb").forEach(t => t.classList.remove("dragover"));
+      });
+      el.addEventListener("dragover", e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        el.classList.add("dragover");
+      });
+      el.addEventListener("dragleave", () => el.classList.remove("dragover"));
+      el.addEventListener("drop", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        el.classList.remove("dragover");
+        const moved = dragSlideId || e.dataTransfer.getData("text/plain");
+        const target = el.dataset.slide;
+        dragSlideId = null;
+        if (!moved || moved === target) return;
+        const from = docState.slides.findIndex(s => s.id === moved);
+        const to = docState.slides.findIndex(s => s.id === target);
+        if (from < 0 || to < 0) return;
+        const [sl] = docState.slides.splice(from, 1);
+        docState.slides.splice(to, 0, sl);
+        renderList();
+        scheduleSave();
+      });
     });
     list.querySelectorAll("[data-delslide]").forEach(btn => {
       btn.onclick = async ev => {
@@ -2044,7 +2080,7 @@ function showSlidesEditor(docData) {
     const el = currentSlide().elements.find(x => x.id === elDiv.dataset.el);
     if (!el) return;
     selectEl(el.id);
-    if (e.target.closest(".el-text") && el.type === "text") return;
+    if (e.target.closest(".el-text.editing")) return;
     e.preventDefault();
     drag = handle
       ? { mode: "resize", el, sx: e.clientX, sy: e.clientY, ox: el.x, oy: el.y, ow: el.w, oh: el.h }
