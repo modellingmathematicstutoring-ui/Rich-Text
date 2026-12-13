@@ -219,42 +219,60 @@
   .compose label { font-size: 12px; font-weight: 700; color: #4a5568; margin-top: 6px; }
   .compose input, .compose textarea { border: 1px solid #cbd2d9; border-radius: 8px; padding: 9px 10px; font-size: 14px; font-family: inherit; }
   .composeren { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-  .bldg-scene { min-height: calc(100vh - 62px); background: linear-gradient(#274b7a 0%, #3c6ab0 45%, #79a7e8 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 0; }
-  .bldg-title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); margin: 4px 0 0; animation: rise .8s ease both; z-index: 2; }
-  .bldg-sub { color: #dbe7ff; margin: 4px 0 8px; animation: rise .8s .15s ease both; z-index: 2; }
-  .bldg-sun { position: absolute; top: 22px; right: 10%; font-size: 50px; animation: spinSlow 24s linear infinite; filter: drop-shadow(0 0 18px rgba(255,220,100,.8)); }
-  .bldg-cloud { position: absolute; font-size: 44px; opacity: .9; animation: drift linear infinite; }
-  .bldg-cloud.c1 { top: 12%; animation-duration: 48s; }
-  .bldg-cloud.c2 { top: 30%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
-  .bldg-cloud.c3 { top: 8%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
-  .bldg-antenna { display: flex; flex-direction: column; align-items: center; animation: rise .8s .05s ease both; z-index: 2; }
-  .bldg-mail { font-size: 24px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 7px 13px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
+  .bldg-scene { min-height: calc(100vh - 62px); background: linear-gradient(#274b7a 0%, #3c6ab0 45%, #79a7e8 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 0; }
+  .bldg-title { position: absolute; top: 8px; left: 0; right: 0; text-align: center; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); margin: 0; z-index: 3; }
+  .bldg-sub { position: absolute; top: 38px; left: 0; right: 0; text-align: center; color: #dbe7ff; margin: 0; z-index: 3; }
+  .bldg-sun { position: absolute; top: 16px; right: 8%; font-size: 46px; animation: spinSlow 24s linear infinite; filter: drop-shadow(0 0 18px rgba(255,220,100,.8)); z-index: 1; }
+  .bldg-cloud { position: absolute; font-size: 44px; opacity: .9; animation: drift linear infinite; z-index: 1; }
+  .bldg-cloud.c1 { top: 10%; animation-duration: 48s; }
+  .bldg-cloud.c2 { top: 26%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
+  .bldg-cloud.c3 { top: 6%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
+  .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: rise .7s ease both; z-index: 2; }
+  .bldg-mail { font-size: 22px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 6px 12px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
   .bldg-mail:hover { transform: scale(1.14); }
-  .bldg-waves { position: relative; width: 60px; height: 24px; margin-top: 2px; }
+  .bldg-waves { position: relative; width: 56px; height: 20px; margin-top: 2px; }
   .bldg-waves i { position: absolute; bottom: 0; left: 50%; width: 14px; height: 7px; border: 3px solid #9fd8ff; border-bottom: 0; border-left: 0; border-right: 0; border-radius: 50% 50% 0 0; transform: translateX(-50%); opacity: 0; animation: wifi 2.1s ease-out infinite; }
   .bldg-waves i:nth-child(2) { animation-delay: .35s; width: 30px; height: 15px; }
-  .bldg-waves i:nth-child(3) { animation-delay: .7s; width: 48px; height: 24px; }
-  .bldg-dish { font-size: 28px; line-height: 1.1; filter: drop-shadow(0 0 8px rgba(159,216,255,.6)); }
-  .bldg-tower { width: 360px; max-width: 94vw; background: #1a202c; border-radius: 6px 6px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 0 12px; animation: rise .9s .1s ease both; z-index: 2; }
-  .bldg-roofbar { position: relative; height: 16px; margin: 0 -12px; background: linear-gradient(#f6d365, #d69e2e); border-radius: 6px 6px 0 0; }
-  .bldg-roofbar::after { content: ""; position: absolute; left: 50%; top: -13px; transform: translateX(-50%); border-left: 24px solid transparent; border-right: 24px solid transparent; border-bottom: 13px solid #d69e2e; }
-  .bldg-floor { display: flex; align-items: center; gap: 12px; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 8px 0; padding: 12px 16px; cursor: pointer; opacity: 0; animation: rise .55s ease forwards; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-  .bldg-floor:hover { transform: translateX(6px) scale(1.01); border-color: var(--gold); box-shadow: 0 0 18px rgba(214,158,46,.45); }
+  .bldg-waves i:nth-child(3) { animation-delay: .7s; width: 48px; height: 22px; }
+  .bldg-dish { font-size: 26px; line-height: 1.1; filter: drop-shadow(0 0 8px rgba(159,216,255,.6)); }
+  .bldg-tower { width: min(880px, 94vw); flex: 1 1 auto; display: flex; flex-direction: column; background: #1a202c; border-radius: 8px 8px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 0 14px; animation: rise .8s .1s ease both; z-index: 2; }
+  .bldg-roofbar { position: relative; height: 14px; margin: 0 -14px; background: linear-gradient(#f6d365, #d69e2e); border-radius: 8px 8px 0 0; flex-shrink: 0; }
+  .bldg-roofbar::after { content: ""; position: absolute; left: 50%; top: -12px; transform: translateX(-50%); border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 12px solid #d69e2e; }
+  .bldg-floor { display: flex; align-items: center; gap: 14px; flex: 1 0 auto; min-height: 76px; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 7px 0; padding: 12px 18px; cursor: pointer; opacity: 0; animation: rise .55s ease forwards; transition: box-shadow .2s ease, border-color .2s ease; }
+  .bldg-floor:hover { border-color: var(--gold); box-shadow: 0 0 22px rgba(214,158,46,.45); }
   .bldg-floor.open { cursor: default; }
-  .bldg-floor.open:hover { transform: none; box-shadow: none; border-color: #2d3748; }
-  .bldg-win { font-size: 28px; width: 50px; height: 50px; display: inline-flex; align-items: center; justify-content: center; background: #3c4a63; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); flex-shrink: 0; }
+  .bldg-floor.open:hover { box-shadow: none; border-color: #2d3748; }
+  .bldg-win { font-size: 30px; width: 54px; height: 54px; display: inline-flex; align-items: center; justify-content: center; background: #3c4a63; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); flex-shrink: 0; }
   .bldg-floor:nth-child(odd) .bldg-win { animation: flicker 4s ease-in-out infinite; }
   .bldg-floor:nth-child(even) .bldg-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
   .bldg-floor:hover .bldg-win { animation: bob 1s ease-in-out infinite; }
-  .bldg-label { color: #f0f4ff; font-weight: 700; font-size: 16px; flex: 1; }
-  .bldg-count { color: #8fa2c4; font-size: 12px; }
-  .bldg-go { color: var(--gold); font-weight: 700; opacity: 0; transition: opacity .15s ease; }
+  .bldg-label { color: #f0f4ff; font-weight: 700; font-size: 18px; flex: 1; }
+  .bldg-count { color: #8fa2c4; font-size: 13px; }
+  .bldg-go { color: var(--gold); font-weight: 700; opacity: 0; transition: opacity .2s ease; }
   .bldg-floor:hover .bldg-go { opacity: 1; }
   .bldg-floor.lobby { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
-  .fl-int { width: 100%; cursor: default; animation: wallfall .5s ease both; }
-  .fl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .fl-int { width: 100%; cursor: default; animation: wallfade .6s ease both; }
+  .fl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .fl-title { color: #f0f4ff; font-size: 15px; flex: 1; }
-  .fl-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; padding-right: 2px; }
+  .fl-crew { display: flex; gap: 16px; justify-content: center; padding: 2px 0 8px; border-bottom: 1px dashed #3c4a63; margin-bottom: 8px; }
+  .fl-desk { display: flex; flex-direction: column; align-items: center; font-size: 20px; line-height: 1.15; animation: bob 2.2s ease-in-out infinite; }
+  .fl-desk span { font-size: 14px; }
+  .fl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; max-height: 44vh; overflow: auto; padding: 2px; }
+  .fl-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: #2a3446; border: 1px solid #34405a; border-radius: 9px; padding: 9px 10px 8px; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .fl-card:hover { background: #323e54; border-color: var(--gold); }
+  .fl-card .bldg-win { width: 30px; height: 30px; font-size: 16px; animation: none; }
+  .fl-card b { color: #f0f4ff; font-size: 12.5px; line-height: 1.25; word-break: break-word; }
+  .fl-meta { color: #8fa2c4; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .fl-btns { position: absolute; top: 6px; right: 6px; display: flex; gap: 3px; opacity: 0; transition: opacity .15s ease; }
+  .fl-card:hover .fl-btns { opacity: 1; }
+  .fl-btns .mini { font-size: 11px; padding: 2px 6px; }
+  .fl-card.fl-archived { opacity: .65; }
+  .fl-empty { color: #8fa2c4; font-size: 13px; font-style: italic; padding: 8px 2px; }
+  .fl-lobby-floor { position: relative; height: 130px; background: #2a3446; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
+  .fl-runner { position: absolute; font-size: 22px; left: -50px; animation: runAcross linear infinite; }
+  .fl-desk-rec { position: absolute; right: 14px; bottom: 8px; font-size: 22px; }
+  .lobby-dir { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+  .lobby-dir .fl-item { padding: 7px 10px; }
   .fl-item { display: flex; align-items: center; gap: 10px; background: #2a3446; border-radius: 8px; padding: 8px 10px; }
   .fl-item[data-openfloor] { cursor: pointer; }
   .fl-item[data-openfloor]:hover { background: #323e54; }
@@ -262,21 +280,29 @@
   .fl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .fl-info b { color: #f0f4ff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fl-info span { color: #8fa2c4; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fl-btns { display: flex; gap: 4px; flex-shrink: 0; }
-  .fl-btns .mini { font-size: 11px; padding: 3px 7px; }
   .fl-item.fl-archived { opacity: .65; }
-  .fl-empty { color: #8fa2c4; font-size: 13px; font-style: italic; padding: 8px 2px; }
-  .bldg-ground { width: 470px; max-width: 100vw; height: 18px; background: #33415a; border-radius: 10px 10px 0 0; box-shadow: 0 6px 20px rgba(0,0,0,.5); z-index: 1; }
+  .bldg-street { position: relative; width: 100%; height: 128px; flex-shrink: 0; z-index: 2; }
+  .bldg-sidewalk { position: absolute; top: 0; left: 0; right: 0; height: 34px; background: #9aa3ad; border-top: 3px solid #7d858e; }
+  .bldg-road { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; background: #3b3f46; }
+  .bldg-lane { position: absolute; top: 76px; left: 0; right: 0; height: 4px; background: repeating-linear-gradient(90deg, #f6d365 0 34px, transparent 34px 66px); }
+  .bldg-car { position: absolute; font-size: 26px; left: -8%; animation: drive linear infinite; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+  .bldg-car.flip { animation-name: driveBack; transform: scaleX(-1); }
+  .bldg-ped { position: absolute; top: 4px; font-size: 19px; left: -6%; animation: stroll linear infinite; }
+  .bldg-tree { position: absolute; top: 2px; font-size: 22px; }
   .bldg-loading { color: #dbe7ff; padding: 50px 0; }
-  .bldg-back { margin: 16px 0 24px; background: rgba(255,255,255,.9); z-index: 2; }
+  .bldg-back { margin: 14px 0 18px; background: rgba(255,255,255,.9); z-index: 2; }
   .card-archived { opacity: .68; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes drift { from { left: -12%; } to { left: 108%; } }
-  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes flicker { 0%, 100% { box-shadow: inset 0 0 10px rgba(255,215,64,.25); } 50% { box-shadow: inset 0 0 22px rgba(255,215,64,.65); } }
   @keyframes spinSlow { from { transform: rotate(0); } to { transform: rotate(360deg); } }
   @keyframes wifi { 0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.6); } 40% { opacity: .95; } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(1.15); } }
-  @keyframes wallfall { 0% { opacity: 0; transform: scaleY(.12); } 55% { opacity: 1; } 100% { opacity: 1; transform: scaleY(1); } }
+  @keyframes wallfade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes runAcross { from { left: -50px; } to { left: 105%; } }
+  @keyframes drive { from { left: -8%; } to { left: 108%; } }
+  @keyframes driveBack { from { left: 108%; } to { left: -8%; } }
+  @keyframes stroll { from { left: -6%; } to { left: 106%; } }
   .mini { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
   .guide-btn { margin-top: 14px; }
   .guide { max-width: 780px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 32px 40px; color: #2d3748; }
@@ -2915,18 +2941,26 @@ async function createNewDoc(kind) {
   return doc;
 }
 
-function flRows(kind) {
+function flCards(kind) {
   const items = towerDocs.filter(d => (d.kind || "doc") === kind).sort((a, b) => (b.modified || 0) - (a.modified || 0));
-  if (!items.length) return `<div class="fl-empty">Empty floor — nothing here yet.</div>`;
-  return items.map(d => `
-    <div class="fl-item ${d.archived ? "fl-archived" : ""}">
-      <div class="fl-info"><b>${escapeHtml(d.title)}</b><span>${docSummary(d)} · ${fmtDate(d.modified)}${d.archived ? " · archived" : ""}</span></div>
+  if (!items.length) return `<div class="fl-empty">Empty floor — click ＋ New to start one.</div>`;
+  return `<div class="fl-cards">` + items.map(d => `
+    <div class="fl-card ${d.archived ? "fl-archived" : ""}" data-fl-open="${d.id}">
+      <span class="bldg-win">${KIND_META[kind].emoji}</span>
+      <b>${escapeHtml(d.title)}</b>
+      <span class="fl-meta">${docSummary(d)}</span>
+      <span class="fl-meta">${fmtDate(d.modified)}${d.archived ? " · archived" : ""}</span>
       <div class="fl-btns">
-        <button class="mini" data-fl-open="${d.id}">Open</button>
-        <button class="mini" data-fl-arch="${d.id}">${d.archived ? "📤 Restore" : "📦 Archive"}</button>
-        <button class="mini qdel" data-fl-del="${d.id}">✕</button>
+        <button class="mini" data-fl-arch="${d.id}" title="${d.archived ? "Restore" : "Archive"}">${d.archived ? "📤" : "📦"}</button>
+        <button class="mini qdel" data-fl-del="${d.id}" title="Delete">✕</button>
       </div>
-    </div>`).join("");
+    </div>`).join("") + `</div>`;
+}
+
+function crewHtml() {
+  const crew = ["🧑‍💻", "👩‍💼", "🧑‍🎨", "👨‍🔧"];
+  return `<div class="fl-crew">` + crew.map((p, i) => `
+    <div class="fl-desk" style="animation-delay:${(0.3 * i).toFixed(1)}s">${p}<span>💻</span></div>`).join("") + `</div>`;
 }
 
 function floorHtml(kind, i) {
@@ -2934,20 +2968,21 @@ function floorHtml(kind, i) {
   const n = towerDocs.filter(d => (d.kind || "doc") === kind).length;
   if (towerOpen === kind) {
     return `
-      <div class="bldg-floor open" style="animation-delay:${0.08 * i}s">
+      <div class="bldg-floor open">
         <div class="fl-int">
           <div class="fl-head">
             <span class="bldg-win">${meta.emoji}</span>
-            <b class="fl-title">${meta.title} floor</b>
+            <b class="fl-title">${meta.title} floor — people at work</b>
             <button class="mini" data-newfloor="${kind}">＋ New</button>
             <button class="mini" data-closefloor="1">✕ Walls</button>
           </div>
-          <div class="fl-list">${flRows(kind)}</div>
+          ${crewHtml()}
+          ${flCards(kind)}
         </div>
       </div>`;
   }
   return `
-    <div class="bldg-floor" style="animation-delay:${0.08 * i}s" data-openfloor="${kind}">
+    <div class="bldg-floor" style="animation-delay:${(0.08 * i).toFixed(2)}s${towerOpen ? "; animation:none" : ""}" data-openfloor="${kind}">
       <span class="bldg-win">${meta.emoji}</span>
       <span class="bldg-label">${meta.title}</span>
       <span class="bldg-count">${n} inside</span>
@@ -2968,14 +3003,21 @@ function lobbyHtml() {
         </div>`;
     }).join("");
     return `
-      <div class="bldg-floor open">
+      <div class="bldg-floor open lobby">
         <div class="fl-int">
           <div class="fl-head">
             <span class="bldg-win">🛎️</span>
             <b class="fl-title">Lobby — concierge desk</b>
             <button class="mini" data-closefloor="1">✕ Walls</button>
           </div>
-          <div class="fl-list">${rows}</div>
+          <div class="fl-lobby-floor">
+            <span class="fl-runner" style="top:6px; animation-duration:9s;">🏃‍♂️</span>
+            <span class="fl-runner" style="top:36px; animation-duration:13s; animation-delay:-4s;">🏃‍♀️</span>
+            <span class="fl-runner" style="top:64px; animation-duration:17s; animation-delay:-8s;">🚶</span>
+            <span class="fl-runner" style="top:90px; animation-duration:11s; animation-delay:-6s;">🏃</span>
+            <span class="fl-desk-rec">🧑‍💼🛎️</span>
+          </div>
+          <div class="lobby-dir">${rows}</div>
         </div>
       </div>`;
   }
@@ -3004,8 +3046,7 @@ function renderTower() {
       ${floorHtml("sheet", 3)}
       ${floorHtml("form", 4)}
       ${lobbyHtml()}
-    </div>
-    <div class="bldg-ground"></div>`;
+    </div>`;
 
   root.querySelectorAll("[data-openfloor]").forEach(el => {
     el.onclick = () => { towerOpen = el.dataset.openfloor; renderTower(); };
@@ -3058,8 +3099,26 @@ async function showBuilding() {
       <div class="bldg-cloud c2">☁️</div>
       <div class="bldg-cloud c3">☁️</div>
       <h1 class="bldg-title">🏙️ Rich Office Tower</h1>
-      <p class="bldg-sub">Click a floor's window — the wall disappears and you're inside.</p>
-      <div id="bldg-root" style="display:flex; flex-direction:column; align-items:center; width:100%;"><div class="bldg-loading">Opening the tower…</div></div>
+      <p class="bldg-sub">Click a floor — the walls fade and you're inside.</p>
+      <div id="bldg-root" style="flex:1; width:100%; display:flex; flex-direction:column; align-items:center;"><div class="bldg-loading">Opening the tower…</div></div>
+      <div class="bldg-street">
+        <div class="bldg-sidewalk">
+          <span class="bldg-tree" style="left:6%">🌳</span>
+          <span class="bldg-tree" style="left:30%">🌳</span>
+          <span class="bldg-tree" style="left:64%">🌳</span>
+          <span class="bldg-tree" style="left:92%">🌳</span>
+          <span class="bldg-ped" style="animation-duration:28s;">🚶</span>
+          <span class="bldg-ped" style="animation-duration:36s; animation-delay:-14s;">🚶‍♀️</span>
+          <span class="bldg-ped" style="animation-duration:32s; animation-delay:-22s;">🚶‍♂️</span>
+        </div>
+        <div class="bldg-road">
+          <span class="bldg-car" style="bottom:8px; animation-duration:11s;">🚗</span>
+          <span class="bldg-car" style="bottom:8px; animation-duration:9s; animation-delay:-5s;">🚙</span>
+          <span class="bldg-car flip" style="bottom:34px; animation-duration:14s; animation-delay:-6s;">🚕</span>
+          <span class="bldg-car flip" style="bottom:34px; animation-duration:17s; animation-delay:-11s;">🚌</span>
+        </div>
+        <div class="bldg-lane"></div>
+      </div>
       <button class="btn ghost bldg-back" id="bldg-back">← Back to my documents</button>
     </div>`;
   document.getElementById("bldg-back").onclick = () => { location.hash = "#/home/doc"; };
