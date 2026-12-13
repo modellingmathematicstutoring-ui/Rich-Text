@@ -330,7 +330,10 @@
   .bldg-car { position: absolute; font-size: 26px; left: -8%; animation: drive linear infinite; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); transform: scaleX(-1); }
   .bldg-car.flip { animation-name: driveBack; transform: none; }
   .bldg-ped { position: absolute; top: 4px; font-size: 19px; left: -6%; animation: stroll linear infinite; transform: scaleX(-1); }
-  .bldg-tree { position: absolute; top: 2px; font-size: 22px; }
+  .bldg-tree { position: absolute; top: -4px; font-size: 27px; animation: treeGlow 2.6s ease-in-out infinite; }
+  .bldg-tree::before { content: "🎁"; position: absolute; bottom: -3px; right: -11px; font-size: 13px; }
+  .bldg-tree::after { content: "⭐"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); font-size: 11px; animation: twinkle 1.5s ease-in-out infinite; }
+  @keyframes treeGlow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(120,220,140,.35)); } 50% { filter: drop-shadow(0 0 14px rgba(120,220,140,.7)); } }
   .xmas-banner, .nye-banner { position: absolute; top: 36px; width: 96px; display: flex; flex-direction: column; align-items: center; z-index: 3; pointer-events: none; transform-origin: top center; animation: sway 5s ease-in-out infinite; }
   .xmas-banner { left: 10px; }
   .nye-banner { right: 10px; animation-delay: 1.4s; }
@@ -3340,10 +3343,10 @@ async function showBuilding() {
       <div id="tower-modal"></div>
       <div class="bldg-street">
         <div class="bldg-sidewalk">
-          <span class="bldg-tree" style="left:6%">🌳</span>
-          <span class="bldg-tree" style="left:30%">🌳</span>
-          <span class="bldg-tree" style="left:64%">🌳</span>
-          <span class="bldg-tree" style="left:92%">🌳</span>
+          <span class="bldg-tree" style="left:6%">🎄</span>
+          <span class="bldg-tree" style="left:30%">🎄</span>
+          <span class="bldg-tree" style="left:64%">🎄</span>
+          <span class="bldg-tree" style="left:92%">🎄</span>
           <span class="bldg-ped" style="animation-duration:28s;">🚶</span>
           <span class="bldg-ped" style="animation-duration:36s; animation-delay:-14s;">🚶‍♀️</span>
           <span class="bldg-ped" style="animation-duration:32s; animation-delay:-22s;">🚶‍♂️</span>
