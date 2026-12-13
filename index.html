@@ -219,6 +219,32 @@
   .compose label { font-size: 12px; font-weight: 700; color: #4a5568; margin-top: 6px; }
   .compose input, .compose textarea { border: 1px solid #cbd2d9; border-radius: 8px; padding: 9px 10px; font-size: 14px; font-family: inherit; }
   .composeren { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .bldg-scene { min-height: calc(100vh - 62px); background: linear-gradient(#274b7a 0%, #3c6ab0 45%, #79a7e8 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 26px 16px 40px; }
+  .bldg-title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); margin: 4px 0 0; animation: rise .8s ease both; }
+  .bldg-sub { color: #dbe7ff; margin: 6px 0 18px; animation: rise .8s .15s ease both; }
+  .bldg-sun { position: absolute; top: 26px; right: 12%; font-size: 54px; animation: spinSlow 24s linear infinite; filter: drop-shadow(0 0 18px rgba(255,220,100,.8)); }
+  .bldg-cloud { position: absolute; font-size: 44px; opacity: .9; animation: drift linear infinite; }
+  .bldg-cloud.c1 { top: 10%; animation-duration: 48s; }
+  .bldg-cloud.c2 { top: 26%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
+  .bldg-cloud.c3 { top: 6%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
+  .bldg-tower { width: 340px; max-width: 94vw; background: #1a202c; border-radius: 16px 16px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 10px 12px 0; animation: rise .9s .1s ease both; }
+  .bldg-roof { text-align: center; font-size: 40px; padding: 6px 0; animation: bob 3s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(255,215,64,.6)); }
+  .bldg-floor { display: flex; align-items: center; gap: 14px; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 8px 0; padding: 12px 16px; cursor: pointer; opacity: 0; animation: rise .55s ease forwards; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .bldg-floor:hover { transform: translateX(6px) scale(1.02); border-color: var(--gold); box-shadow: 0 0 18px rgba(214,158,46,.45); }
+  .bldg-floor:nth-child(odd) .bldg-win { animation: flicker 4s ease-in-out infinite; }
+  .bldg-floor:nth-child(even) .bldg-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
+  .bldg-win { font-size: 30px; width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; background: #3c4a63; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); }
+  .bldg-floor:hover .bldg-win { animation: bob 1s ease-in-out infinite; }
+  .bldg-label { color: #f0f4ff; font-weight: 700; font-size: 16px; flex: 1; }
+  .bldg-go { color: var(--gold); font-weight: 700; opacity: 0; transition: opacity .15s ease; }
+  .bldg-floor:hover .bldg-go { opacity: 1; }
+  .bldg-base { text-align: center; color: #8fa2c4; font-size: 13px; letter-spacing: 2px; padding: 12px 0 16px; }
+  .bldg-back { margin-top: 18px; background: rgba(255,255,255,.9); }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes drift { from { left: -12%; } to { left: 108%; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes flicker { 0%, 100% { box-shadow: inset 0 0 10px rgba(255,215,64,.25); } 50% { box-shadow: inset 0 0 22px rgba(255,215,64,.65); } }
+  @keyframes spinSlow { from { transform: rotate(0); } to { transform: rotate(360deg); } }
   .mini { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
   .guide-btn { margin-top: 14px; }
   .guide { max-width: 780px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 32px 40px; color: #2d3748; }
@@ -241,7 +267,7 @@
 </head>
 <body>
 <header class="top" id="topbar">
-  <h1 onclick="location.hash='#/home/doc'"><span class="coins">💰</span> Rich Office</h1>
+  <h1 onclick="location.hash='#/building'" title="Rich Office Tower"><span class="coins">💰</span> Rich Office</h1>
   <nav id="topnav" class="hidden">
     <a data-nav="doc" href="#/home/doc">📄 Documents</a>
     <a data-nav="sheet" href="#/home/sheet">📊 Spreadsheets</a>
@@ -2823,6 +2849,42 @@ function showSlidesEditor(docData) {
   updateStatus();
 }
 
+/* --------------------------- office tower --------------------------- */
+
+function showBuilding() {
+  whoami.textContent = accountLabel();
+  signoutBtn.classList.remove("hidden");
+  topnav.classList.remove("hidden");
+  const floors = [
+    { hash: "#/mail", emoji: "✉", label: "Rich Mail" },
+    { hash: "#/home/form", emoji: "📋", label: "Questionnaires" },
+    { hash: "#/home/slides", emoji: "🎞", label: "Presentations" },
+    { hash: "#/home/sheet", emoji: "📊", label: "Spreadsheets" },
+    { hash: "#/home/doc", emoji: "📄", label: "Documents" },
+  ];
+  app.innerHTML = `
+    <div class="bldg-scene">
+      <div class="bldg-sun">☀️</div>
+      <div class="bldg-cloud c1">☁️</div>
+      <div class="bldg-cloud c2">☁️</div>
+      <div class="bldg-cloud c3">☁️</div>
+      <h1 class="bldg-title">🏙️ Rich Office Tower</h1>
+      <p class="bldg-sub">Every floor is a department. Pick one to get to work.</p>
+      <div class="bldg-tower">
+        <div class="bldg-roof">💰</div>
+        ${floors.map((f, i) => `
+          <div class="bldg-floor" style="animation-delay:${0.12 * (i + 1)}s" onclick="location.hash='${f.hash}'">
+            <span class="bldg-win">${f.emoji}</span>
+            <span class="bldg-label">${f.label}</span>
+            <span class="bldg-go">➜</span>
+          </div>`).join("")}
+        <div class="bldg-base">🚪 1 Rich Office Plaza</div>
+      </div>
+      <button class="btn ghost bldg-back" id="bldg-back">← Back to my documents</button>
+    </div>`;
+  document.getElementById("bldg-back").onclick = () => { location.hash = "#/home/doc"; };
+}
+
 /* ----------------------------- rich mail ---------------------------- */
 
 const GMAIL_SCOPES = [
@@ -3101,6 +3163,7 @@ async function route() {
   }
   if (location.hash === "#/guide") { showGuide(); return; }
   if (location.hash === "#/mail") { showMail(); return; }
+  if (location.hash === "#/building") { showBuilding(); return; }
   const signedIn = cloudUser || localStore.sessionName();
   if (!signedIn) { showAuth(); return; }
   topnav.classList.remove("hidden");
