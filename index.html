@@ -2940,7 +2940,9 @@ function showMail() {
       <p class="mailhint">Rich Mail sends and receives real email through your own Gmail account. Your password is never seen by this site — Google handles the sign-in.</p>
       ${msg ? `<div class="mailerr">${esc(msg)}</div>` : ""}
       <button class="btn gold" id="mail-connect">🔗 Connect Gmail</button>
+      <button class="btn ghost" id="mail-quick">⚡ Quick send — no setup (opens your usual email app)</button>
       ${gmailSetupHelp()}`;
+    main.querySelector("#mail-quick").onclick = () => renderCompose("", "", "", true);
     main.querySelector("#mail-connect").onclick = async () => {
       main.innerHTML = `<p class="mailhint">Connecting…</p>`;
       try { await ensureGmailToken(); render(); }
@@ -3016,13 +3018,14 @@ function showMail() {
     };
   };
 
-  const renderCompose = (to, subject, body) => {
+  const renderCompose = (to, subject, body, simple) => {
     main.innerHTML = `<h1>✉ Compose</h1>
+      ${simple ? `<div class="mailsetup"><b>Quick send:</b> this opens your usual email app (Gmail, Outlook, Mail…) with your message already written — press Send there. Want mail <i>inside</i> Rich Office too? Click <b>🔗 Connect Gmail</b> on the Mail home page.</div>` : ""}
       <div class="compose">
         <label>To</label><input id="cm-to" value="${esc(to || "")}" placeholder="someone@example.com" spellcheck="false" autocomplete="off">
         <label>Subject</label><input id="cm-subject" value="${esc(subject || "")}" placeholder="Subject" spellcheck="false">
         <label>Message</label><textarea id="cm-body" rows="10" placeholder="Write your email…"></textarea>
-        <div class="composeren"><button class="btn gold" id="cm-send">📤 Send</button><span id="cm-status" class="mailhint"></span></div>
+        <div class="composeren"><button class="btn gold" id="cm-send">${simple ? "📤 Open in your email app" : "📤 Send"}</button><span id="cm-status" class="mailhint"></span></div>
       </div>`;
     main.querySelector("#cm-send").onclick = async () => {
       const to = main.querySelector("#cm-to").value.trim();
@@ -3030,6 +3033,16 @@ function showMail() {
       const body = main.querySelector("#cm-body").value;
       const status = main.querySelector("#cm-status");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { status.textContent = "That email address doesn't look right."; return; }
+      if (simple) {
+        const url = "mailto:" + encodeURIComponent(to) +
+          "?subject=" + encodeURIComponent(subject) +
+          "&body=" + encodeURIComponent(body);
+        status.textContent = "Opening your email app…";
+        const w = window.open(url, "_blank");
+        if (!w) { location.href = url; }
+        status.textContent = "If nothing opened, your browser blocked the pop-up — allow pop-ups for this site.";
+        return;
+      }
       status.textContent = "Sending…";
       try {
         await gmailApi("messages/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ raw: b64urlMime(to, subject, body) }) });
@@ -3044,9 +3057,9 @@ function showMail() {
   const render = () => {
     document.querySelectorAll(".mailside .mailbox").forEach(b => b.classList.remove("on"));
     document.getElementById("mail-" + box).classList.add("on");
+    if (box === "compose") { renderCompose("", "", "", !gmailToken || Date.now() >= gmailTokenExp - 60000); return; }
     if (!gmailToken || Date.now() >= gmailTokenExp - 60000) { connectScreen(""); return; }
     if (openMsgId) renderRead();
-    else if (box === "compose") renderCompose();
     else renderList();
   };
 
