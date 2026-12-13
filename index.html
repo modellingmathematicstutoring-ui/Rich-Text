@@ -2823,6 +2823,7 @@ const GMAIL_SCOPES = [
 function gmailProvider() {
   const p = new firebase.auth.GoogleAuthProvider();
   GMAIL_SCOPES.forEach(s => p.addScope(s));
+  p.setCustomParameters({ prompt: "consent select_account" });
   return p;
 }
 
@@ -2952,8 +2953,10 @@ function showMail() {
 
   const errScreen = (e, retry) => {
     const api403 = e.status === 403;
+    const permHint = /insufficient|permission|scope/i.test(e.message || "");
     main.innerHTML = `<h1>✉ Rich Mail</h1>
       <div class="mailerr">${esc(e.message)}</div>
+      ${permHint ? '<div class="mailsetup">Google did not give the site the <b>send</b> permission. Click <b>🔗 Reconnect Gmail</b> — when Google shows the permission list, make sure both <b>Read</b> and <b>Send</b> are ticked, then Continue and try again.</div>' : ""}
       ${api403 ? gmailSetupHelp() : ""}
       <button class="btn gold" id="mail-retry">↻ Try again</button>
       <button class="btn ghost" id="mail-reconnect">🔗 Reconnect Gmail</button>`;
