@@ -219,32 +219,64 @@
   .compose label { font-size: 12px; font-weight: 700; color: #4a5568; margin-top: 6px; }
   .compose input, .compose textarea { border: 1px solid #cbd2d9; border-radius: 8px; padding: 9px 10px; font-size: 14px; font-family: inherit; }
   .composeren { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
-  .bldg-scene { min-height: calc(100vh - 62px); background: linear-gradient(#274b7a 0%, #3c6ab0 45%, #79a7e8 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 26px 16px 40px; }
-  .bldg-title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); margin: 4px 0 0; animation: rise .8s ease both; }
-  .bldg-sub { color: #dbe7ff; margin: 6px 0 18px; animation: rise .8s .15s ease both; }
-  .bldg-sun { position: absolute; top: 26px; right: 12%; font-size: 54px; animation: spinSlow 24s linear infinite; filter: drop-shadow(0 0 18px rgba(255,220,100,.8)); }
+  .bldg-scene { min-height: calc(100vh - 62px); background: linear-gradient(#274b7a 0%, #3c6ab0 45%, #79a7e8 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 0; }
+  .bldg-title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); margin: 4px 0 0; animation: rise .8s ease both; z-index: 2; }
+  .bldg-sub { color: #dbe7ff; margin: 4px 0 8px; animation: rise .8s .15s ease both; z-index: 2; }
+  .bldg-sun { position: absolute; top: 22px; right: 10%; font-size: 50px; animation: spinSlow 24s linear infinite; filter: drop-shadow(0 0 18px rgba(255,220,100,.8)); }
   .bldg-cloud { position: absolute; font-size: 44px; opacity: .9; animation: drift linear infinite; }
-  .bldg-cloud.c1 { top: 10%; animation-duration: 48s; }
-  .bldg-cloud.c2 { top: 26%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
-  .bldg-cloud.c3 { top: 6%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
-  .bldg-tower { width: 340px; max-width: 94vw; background: #1a202c; border-radius: 16px 16px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 10px 12px 0; animation: rise .9s .1s ease both; }
-  .bldg-roof { text-align: center; font-size: 40px; padding: 6px 0; animation: bob 3s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(255,215,64,.6)); }
-  .bldg-floor { display: flex; align-items: center; gap: 14px; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 8px 0; padding: 12px 16px; cursor: pointer; opacity: 0; animation: rise .55s ease forwards; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-  .bldg-floor:hover { transform: translateX(6px) scale(1.02); border-color: var(--gold); box-shadow: 0 0 18px rgba(214,158,46,.45); }
+  .bldg-cloud.c1 { top: 12%; animation-duration: 48s; }
+  .bldg-cloud.c2 { top: 30%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
+  .bldg-cloud.c3 { top: 8%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
+  .bldg-antenna { display: flex; flex-direction: column; align-items: center; animation: rise .8s .05s ease both; z-index: 2; }
+  .bldg-mail { font-size: 24px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 7px 13px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
+  .bldg-mail:hover { transform: scale(1.14); }
+  .bldg-waves { position: relative; width: 60px; height: 24px; margin-top: 2px; }
+  .bldg-waves i { position: absolute; bottom: 0; left: 50%; width: 14px; height: 7px; border: 3px solid #9fd8ff; border-bottom: 0; border-left: 0; border-right: 0; border-radius: 50% 50% 0 0; transform: translateX(-50%); opacity: 0; animation: wifi 2.1s ease-out infinite; }
+  .bldg-waves i:nth-child(2) { animation-delay: .35s; width: 30px; height: 15px; }
+  .bldg-waves i:nth-child(3) { animation-delay: .7s; width: 48px; height: 24px; }
+  .bldg-dish { font-size: 28px; line-height: 1.1; filter: drop-shadow(0 0 8px rgba(159,216,255,.6)); }
+  .bldg-tower { width: 360px; max-width: 94vw; background: #1a202c; border-radius: 6px 6px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 0 12px; animation: rise .9s .1s ease both; z-index: 2; }
+  .bldg-roofbar { position: relative; height: 16px; margin: 0 -12px; background: linear-gradient(#f6d365, #d69e2e); border-radius: 6px 6px 0 0; }
+  .bldg-roofbar::after { content: ""; position: absolute; left: 50%; top: -13px; transform: translateX(-50%); border-left: 24px solid transparent; border-right: 24px solid transparent; border-bottom: 13px solid #d69e2e; }
+  .bldg-floor { display: flex; align-items: center; gap: 12px; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 8px 0; padding: 12px 16px; cursor: pointer; opacity: 0; animation: rise .55s ease forwards; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .bldg-floor:hover { transform: translateX(6px) scale(1.01); border-color: var(--gold); box-shadow: 0 0 18px rgba(214,158,46,.45); }
+  .bldg-floor.open { cursor: default; }
+  .bldg-floor.open:hover { transform: none; box-shadow: none; border-color: #2d3748; }
+  .bldg-win { font-size: 28px; width: 50px; height: 50px; display: inline-flex; align-items: center; justify-content: center; background: #3c4a63; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); flex-shrink: 0; }
   .bldg-floor:nth-child(odd) .bldg-win { animation: flicker 4s ease-in-out infinite; }
   .bldg-floor:nth-child(even) .bldg-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
-  .bldg-win { font-size: 30px; width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; background: #3c4a63; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); }
   .bldg-floor:hover .bldg-win { animation: bob 1s ease-in-out infinite; }
   .bldg-label { color: #f0f4ff; font-weight: 700; font-size: 16px; flex: 1; }
+  .bldg-count { color: #8fa2c4; font-size: 12px; }
   .bldg-go { color: var(--gold); font-weight: 700; opacity: 0; transition: opacity .15s ease; }
   .bldg-floor:hover .bldg-go { opacity: 1; }
-  .bldg-base { text-align: center; color: #8fa2c4; font-size: 13px; letter-spacing: 2px; padding: 12px 0 16px; }
-  .bldg-back { margin-top: 18px; background: rgba(255,255,255,.9); }
+  .bldg-floor.lobby { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+  .fl-int { width: 100%; cursor: default; animation: wallfall .5s ease both; }
+  .fl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .fl-title { color: #f0f4ff; font-size: 15px; flex: 1; }
+  .fl-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; padding-right: 2px; }
+  .fl-item { display: flex; align-items: center; gap: 10px; background: #2a3446; border-radius: 8px; padding: 8px 10px; }
+  .fl-item[data-openfloor] { cursor: pointer; }
+  .fl-item[data-openfloor]:hover { background: #323e54; }
+  .fl-item .bldg-win { width: 34px; height: 34px; font-size: 18px; animation: none; }
+  .fl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fl-info b { color: #f0f4ff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fl-info span { color: #8fa2c4; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fl-btns { display: flex; gap: 4px; flex-shrink: 0; }
+  .fl-btns .mini { font-size: 11px; padding: 3px 7px; }
+  .fl-item.fl-archived { opacity: .65; }
+  .fl-empty { color: #8fa2c4; font-size: 13px; font-style: italic; padding: 8px 2px; }
+  .bldg-ground { width: 470px; max-width: 100vw; height: 18px; background: #33415a; border-radius: 10px 10px 0 0; box-shadow: 0 6px 20px rgba(0,0,0,.5); z-index: 1; }
+  .bldg-loading { color: #dbe7ff; padding: 50px 0; }
+  .bldg-back { margin: 16px 0 24px; background: rgba(255,255,255,.9); z-index: 2; }
+  .card-archived { opacity: .68; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes drift { from { left: -12%; } to { left: 108%; } }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
   @keyframes flicker { 0%, 100% { box-shadow: inset 0 0 10px rgba(255,215,64,.25); } 50% { box-shadow: inset 0 0 22px rgba(255,215,64,.65); } }
   @keyframes spinSlow { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+  @keyframes wifi { 0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.6); } 40% { opacity: .95; } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(1.15); } }
+  @keyframes wallfall { 0% { opacity: 0; transform: scaleY(.12); } 55% { opacity: 1; } 100% { opacity: 1; transform: scaleY(1); } }
   .mini { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
   .guide-btn { margin-top: 14px; }
   .guide { max-width: 780px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 32px 40px; color: #2d3748; }
@@ -999,7 +1031,7 @@ const formTypeLabel = t => { const f = FORM_TYPES.find(x => x[0] === t); return 
 
 /* normalize any stored item to its kind's shape (keeps every field; nothing deleted) */
 function normalizeDoc(d) {
-  const out = { id: d.id, kind: d.kind || "doc", created: d.created || Date.now(), modified: d.modified || Date.now() };
+  const out = { id: d.id, kind: d.kind || "doc", created: d.created || Date.now(), modified: d.modified || Date.now(), archived: !!d.archived };
   if (out.kind === "sheet") {
     out.title = d.title || "Untitled spreadsheet";
     out.cells = (d.cells && typeof d.cells === "object" && !Array.isArray(d.cells)) ? d.cells : {};
@@ -1056,7 +1088,7 @@ async function loadDocs() {
 
 async function persistDoc(doc) {
   const clean = normalizeDoc(doc);
-  const payload = { title: clean.title, kind: clean.kind, created: clean.created, modified: clean.modified };
+  const payload = { title: clean.title, kind: clean.kind, created: clean.created, modified: clean.modified, archived: !!clean.archived };
   if (clean.kind === "sheet") { payload.cells = clean.cells; payload.fills = clean.fills; }
   else if (clean.kind === "form") { payload.questions = clean.questions; payload.responses = clean.responses; }
   else if (clean.kind === "slides") payload.slides = clean.slides;
@@ -1635,9 +1667,12 @@ async function showHome(kind) {
     app.innerHTML = `<div class="empty">Couldn't load your ${meta.title.toLowerCase()}: ${escapeHtml(e.message)}</div>`;
     return;
   }
-  docs = docs.filter(d => (d.kind || "doc") === kind).sort((a, b) => (b.modified || 0) - (a.modified || 0));
+  docs = docs.filter(d => (d.kind || "doc") === kind && !!d.archived === homeShowArchived)
+    .sort((a, b) => (b.modified || 0) - (a.modified || 0));
+  const archivedCount = docs.filter(d => (d.kind || "doc") === kind && d.archived).length;
   const cards = docs.map(d => `
-    <div class="card" onclick="location.hash='#/edit/${kind}/${d.id}'">
+    <div class="card ${d.archived ? "card-archived" : ""}" onclick="location.hash='#/edit/${kind}/${d.id}'">
+      <button class="del" title="${d.archived ? "Restore from archive" : "Archive"}" data-arch="${d.id}">${d.archived ? "📤" : "📦"}</button>
       <button class="del" title="Delete" data-del="${d.id}">✕</button>
       <h3>${escapeHtml(d.title)}</h3>
       <div class="meta">${docSummary(d)} · edited ${fmtDate(d.modified)}</div>
@@ -1652,9 +1687,11 @@ async function showHome(kind) {
       ${kind === "doc" ? '<input type="file" id="import-file" accept=".docx" class="hidden"><button class="btn ghost" id="import-btn">⬆ Import .docx</button>' : ""}
       <button class="btn ghost" id="app-btn" title="Install Rich Office like a real app">📲 Get the app</button>
       <button class="btn gold" id="new-btn">${newLabel}</button>
+      <button class="btn ghost" id="arch-btn">🗄 ${homeShowArchived ? "Back to working files" : "Archived"}</button>
     </div>
     <div class="cards">${cards}</div>
     ${docs.length ? "" : `<div class="empty">${meta.empty}</div>`}`;
+  document.getElementById("arch-btn").onclick = () => { homeShowArchived = !homeShowArchived; showHome(kind); };
   document.getElementById("app-btn").onclick = getTheApp;
   document.getElementById("new-btn").onclick = async () => {
     let doc;
@@ -1689,11 +1726,24 @@ async function showHome(kind) {
       showHome(kind);
     };
   });
+  app.querySelectorAll("[data-arch]").forEach(btn => {
+    btn.onclick = async ev => {
+      ev.stopPropagation();
+      const d = docs.find(x => x.id === btn.dataset.arch);
+      if (!d) return;
+      d.archived = !d.archived;
+      d.modified = Date.now();
+      await persistDoc(d);
+      showHome(kind);
+    };
+  });
 }
 
 function markNav(kind) {
   topnav.querySelectorAll("a").forEach(a => a.classList.toggle("active", a.dataset.nav === kind));
 }
+
+let homeShowArchived = false;
 
 /* --------------------------- shared editor -------------------------- */
 
@@ -2851,17 +2901,156 @@ function showSlidesEditor(docData) {
 
 /* --------------------------- office tower --------------------------- */
 
-function showBuilding() {
+let towerDocs = [];
+let towerOpen = null;
+
+async function createNewDoc(kind) {
+  const now = Date.now();
+  let doc;
+  if (kind === "sheet") doc = { id: uid(), kind, title: "Untitled spreadsheet", cells: {}, fills: {}, created: now, modified: now };
+  else if (kind === "slides") doc = { id: uid(), kind, title: "Untitled presentation", slides: [{ id: uid(), title: "Slide 1", body: "", bg: "#ffffff", transition: "", elements: [] }], created: now, modified: now };
+  else if (kind === "form") doc = { id: uid(), kind, title: "Untitled questionnaire", questions: [], responses: [], created: now, modified: now };
+  else doc = { id: uid(), kind: "doc", title: "Untitled", tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>", cols: 1 }], created: now, modified: now };
+  await persistDoc(doc);
+  return doc;
+}
+
+function flRows(kind) {
+  const items = towerDocs.filter(d => (d.kind || "doc") === kind).sort((a, b) => (b.modified || 0) - (a.modified || 0));
+  if (!items.length) return `<div class="fl-empty">Empty floor — nothing here yet.</div>`;
+  return items.map(d => `
+    <div class="fl-item ${d.archived ? "fl-archived" : ""}">
+      <div class="fl-info"><b>${escapeHtml(d.title)}</b><span>${docSummary(d)} · ${fmtDate(d.modified)}${d.archived ? " · archived" : ""}</span></div>
+      <div class="fl-btns">
+        <button class="mini" data-fl-open="${d.id}">Open</button>
+        <button class="mini" data-fl-arch="${d.id}">${d.archived ? "📤 Restore" : "📦 Archive"}</button>
+        <button class="mini qdel" data-fl-del="${d.id}">✕</button>
+      </div>
+    </div>`).join("");
+}
+
+function floorHtml(kind, i) {
+  const meta = KIND_META[kind];
+  const n = towerDocs.filter(d => (d.kind || "doc") === kind).length;
+  if (towerOpen === kind) {
+    return `
+      <div class="bldg-floor open" style="animation-delay:${0.08 * i}s">
+        <div class="fl-int">
+          <div class="fl-head">
+            <span class="bldg-win">${meta.emoji}</span>
+            <b class="fl-title">${meta.title} floor</b>
+            <button class="mini" data-newfloor="${kind}">＋ New</button>
+            <button class="mini" data-closefloor="1">✕ Walls</button>
+          </div>
+          <div class="fl-list">${flRows(kind)}</div>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="bldg-floor" style="animation-delay:${0.08 * i}s" data-openfloor="${kind}">
+      <span class="bldg-win">${meta.emoji}</span>
+      <span class="bldg-label">${meta.title}</span>
+      <span class="bldg-count">${n} inside</span>
+      <span class="bldg-go">➜</span>
+    </div>`;
+}
+
+function lobbyHtml() {
+  if (towerOpen === "lobby") {
+    const rows = ["doc", "slides", "sheet", "form"].map(k => {
+      const n = towerDocs.filter(d => (d.kind || "doc") === k).length;
+      const m = KIND_META[k];
+      return `
+        <div class="fl-item" data-openfloor="${k}">
+          <span class="bldg-win">${m.emoji}</span>
+          <div class="fl-info"><b>${m.title}</b><span>${n} file(s) on this floor</span></div>
+          <span class="bldg-go">➜ Take the lift</span>
+        </div>`;
+    }).join("");
+    return `
+      <div class="bldg-floor open">
+        <div class="fl-int">
+          <div class="fl-head">
+            <span class="bldg-win">🛎️</span>
+            <b class="fl-title">Lobby — concierge desk</b>
+            <button class="mini" data-closefloor="1">✕ Walls</button>
+          </div>
+          <div class="fl-list">${rows}</div>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="bldg-floor lobby" data-openfloor="lobby">
+      <span class="bldg-win">🚪</span>
+      <span class="bldg-label">Lobby</span>
+      <span class="bldg-count">welcome</span>
+      <span class="bldg-go">➜</span>
+    </div>`;
+}
+
+function renderTower() {
+  const root = document.getElementById("bldg-root");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="bldg-antenna">
+      <button class="bldg-mail" data-gomail title="Open Rich Mail">✉️</button>
+      <div class="bldg-waves"><i></i><i></i><i></i></div>
+      <div class="bldg-dish">📡</div>
+    </div>
+    <div class="bldg-tower">
+      <div class="bldg-roofbar"></div>
+      ${floorHtml("doc", 1)}
+      ${floorHtml("slides", 2)}
+      ${floorHtml("sheet", 3)}
+      ${floorHtml("form", 4)}
+      ${lobbyHtml()}
+    </div>
+    <div class="bldg-ground"></div>`;
+
+  root.querySelectorAll("[data-openfloor]").forEach(el => {
+    el.onclick = () => { towerOpen = el.dataset.openfloor; renderTower(); };
+  });
+  root.querySelectorAll("[data-closefloor]").forEach(el => {
+    el.onclick = () => { towerOpen = null; renderTower(); };
+  });
+  root.querySelector("[data-gomail]").onclick = () => { location.hash = "#/mail"; };
+  root.querySelectorAll("[data-newfloor]").forEach(el => {
+    el.onclick = async () => {
+      const doc = await createNewDoc(el.dataset.newfloor);
+      location.hash = `#/edit/${doc.kind}/${doc.id}`;
+    };
+  });
+  root.querySelectorAll("[data-fl-open]").forEach(el => {
+    el.onclick = () => { location.hash = `#/edit/${towerOpen}/${el.dataset.flOpen}`; };
+  });
+  root.querySelectorAll("[data-fl-arch]").forEach(el => {
+    el.onclick = async ev => {
+      ev.stopPropagation();
+      const d = towerDocs.find(x => x.id === el.dataset.flArch);
+      if (!d) return;
+      d.archived = !d.archived;
+      d.modified = Date.now();
+      await persistDoc(d);
+      towerDocs = await loadDocs();
+      renderTower();
+    };
+  });
+  root.querySelectorAll("[data-fl-del]").forEach(el => {
+    el.onclick = async ev => {
+      ev.stopPropagation();
+      if (!confirm("Delete this item permanently?")) return;
+      await removeDoc(el.dataset.flDel);
+      towerDocs = await loadDocs();
+      renderTower();
+    };
+  });
+}
+
+async function showBuilding() {
   whoami.textContent = accountLabel();
   signoutBtn.classList.remove("hidden");
   topnav.classList.remove("hidden");
-  const floors = [
-    { hash: "#/mail", emoji: "✉", label: "Rich Mail" },
-    { hash: "#/home/form", emoji: "📋", label: "Questionnaires" },
-    { hash: "#/home/slides", emoji: "🎞", label: "Presentations" },
-    { hash: "#/home/sheet", emoji: "📊", label: "Spreadsheets" },
-    { hash: "#/home/doc", emoji: "📄", label: "Documents" },
-  ];
+  towerOpen = null;
   app.innerHTML = `
     <div class="bldg-scene">
       <div class="bldg-sun">☀️</div>
@@ -2869,23 +3058,21 @@ function showBuilding() {
       <div class="bldg-cloud c2">☁️</div>
       <div class="bldg-cloud c3">☁️</div>
       <h1 class="bldg-title">🏙️ Rich Office Tower</h1>
-      <p class="bldg-sub">Every floor is a department. Pick one to get to work.</p>
-      <div class="bldg-tower">
-        <div class="bldg-roof">💰</div>
-        ${floors.map((f, i) => `
-          <div class="bldg-floor" style="animation-delay:${0.12 * (i + 1)}s" onclick="location.hash='${f.hash}'">
-            <span class="bldg-win">${f.emoji}</span>
-            <span class="bldg-label">${f.label}</span>
-            <span class="bldg-go">➜</span>
-          </div>`).join("")}
-        <div class="bldg-base">🚪 1 Rich Office Plaza</div>
-      </div>
+      <p class="bldg-sub">Click a floor's window — the wall disappears and you're inside.</p>
+      <div id="bldg-root" style="display:flex; flex-direction:column; align-items:center; width:100%;"><div class="bldg-loading">Opening the tower…</div></div>
       <button class="btn ghost bldg-back" id="bldg-back">← Back to my documents</button>
     </div>`;
   document.getElementById("bldg-back").onclick = () => { location.hash = "#/home/doc"; };
+  try {
+    towerDocs = await loadDocs();
+  } catch (e) {
+    document.getElementById("bldg-root").innerHTML = `<div class="bldg-loading">Couldn't load: ${escapeHtml(e.message)}</div>`;
+    return;
+  }
+  renderTower();
 }
 
-/* ----------------------------- rich mail ---------------------------- */
+/* ----------------------------- rich mail ---------------------------- *//* ----------------------------- rich mail ---------------------------- */
 
 const GMAIL_SCOPES = [
   "https://www.googleapis.com/auth/gmail.send",
