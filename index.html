@@ -193,6 +193,33 @@
   .anslist { margin: 6px 0; padding-left: 20px; font-size: 14px; color: #2d3748; line-height: 1.6; }
   .noans { font-size: 13px; color: #a0aec0; font-style: italic; }
   .resultbtns { display: flex; gap: 10px; margin-top: 10px; }
+  .mailshell { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  .mailside { width: 190px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+  .mailbox, .mailback { border: 1px solid #cbd2d9; background: #fff; border-radius: 8px; padding: 9px 12px; text-align: left; font-size: 14px; cursor: pointer; color: #2d3748; }
+  .mailbox.on, .mailbox:hover, .mailback:hover { background: #edf0f3; }
+  .mailback { border-style: dashed; color: #7a8494; }
+  .mailmain { flex: 1; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.1); padding: 24px 28px; min-height: 60vh; }
+  .mailmain h1 { margin-top: 0; color: #b8860b; }
+  .mailhint { color: #7a8494; font-size: 14px; }
+  .mailerr { background: #fdeaea; color: #c53030; border: 1px solid #f5c6c6; border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: 14px; }
+  .mailsetup { background: #f7f4ea; border: 1px solid #e8dfc0; border-radius: 10px; padding: 14px 18px; margin-top: 14px; font-size: 14px; color: #4a5568; }
+  .mailsetup h3 { margin: 0 0 8px; }
+  .mailsetup ol { margin: 0; padding-left: 20px; line-height: 1.7; }
+  .maillist { margin-top: 12px; }
+  .mailrow { display: grid; grid-template-columns: 200px 1fr 110px; grid-template-areas: "from when" "subj when" "snip when"; column-gap: 12px; padding: 10px 6px; border-bottom: 1px solid #edf0f3; cursor: pointer; }
+  .mailrow:hover { background: #faf6e8; }
+  .mfrom { grid-area: from; font-weight: 700; font-size: 14px; color: #2d3748; }
+  .msubj { grid-area: subj; font-size: 14px; color: #2d3748; }
+  .msnip { grid-area: snip; font-size: 12px; color: #a0aec0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .mwhen { grid-area: when; align-self: center; font-size: 12px; color: #7a8494; text-align: right; }
+  .mailread h2 { margin-top: 8px; }
+  .mailmeta { font-size: 13px; color: #7a8494; border-bottom: 1px solid #edf0f3; padding-bottom: 10px; margin-bottom: 14px; }
+  .mailbody { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; color: #2d3748; line-height: 1.6; }
+  .compose { display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
+  .compose label { font-size: 12px; font-weight: 700; color: #4a5568; margin-top: 6px; }
+  .compose input, .compose textarea { border: 1px solid #cbd2d9; border-radius: 8px; padding: 9px 10px; font-size: 14px; font-family: inherit; }
+  .composeren { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .mini { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
   .guide-btn { margin-top: 14px; }
   .guide { max-width: 780px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 32px 40px; color: #2d3748; }
   .guide h1 { margin-top: 12px; color: #b8860b; }
@@ -213,6 +240,7 @@
     <a data-nav="sheet" href="#/home/sheet">📊 Spreadsheets</a>
     <a data-nav="slides" href="#/home/slides">🎞 Presentations</a>
     <a data-nav="form" href="#/home/form">📋 Questionnaires</a>
+    <a data-nav="mail" href="#/mail">✉ Mail</a>
     <a href="#/guide" title="What is Rich Office?">❓ Help</a>
   </nav>
   <span class="user" id="whoami"></span>
@@ -1542,6 +1570,14 @@ function showGuide() {
         <li><b>⬇ Download presentation</b> gives you a real .pptx that opens in PowerPoint — backgrounds, transitions and pictures included.</li>
       </ul>
 
+      <h2>✉ Rich Mail</h2>
+      <ul>
+        <li><b>Rich Mail sends and receives real email</b> through your own Gmail account — the envelope button in the top bar opens it.</li>
+        <li>The first time, press <b>🔗 Connect Gmail</b> and sign in with Google. The site never sees your Gmail password — Google handles it.</li>
+        <li><b>✉ Compose</b> writes an email to any address, <b>📥 Inbox</b> and <b>📤 Sent</b> show your mail, and clicking a message opens it with a <b>↩ Reply</b> button.</li>
+        <li>Gmail is a free Google service; a one-time switch-on in the Google/Firebase consoles is described on the Rich Mail page if it's needed.</li>
+      </ul>
+
       <h2>💰 The idea</h2>
       <p>The gold, the banknotes and the coins are just for fun — Rich Office keeps your ideas <i>rich</i>, and costs you nothing. Pick Documents, Spreadsheets or Presentations in the black bar at the top, press the big gold <b>＋ New</b> button, and start creating.</p>
       <button class="btn gold" id="guide-cta">Get started →</button>
@@ -2777,6 +2813,249 @@ function showSlidesEditor(docData) {
   updateStatus();
 }
 
+/* ----------------------------- rich mail ---------------------------- */
+
+const GMAIL_SCOPES = [
+  "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/gmail.readonly",
+];
+
+function gmailProvider() {
+  const p = new firebase.auth.GoogleAuthProvider();
+  GMAIL_SCOPES.forEach(s => p.addScope(s));
+  return p;
+}
+
+let gmailToken = localStorage.getItem("rt-gmail-token") || "";
+let gmailTokenExp = parseInt(localStorage.getItem("rt-gmail-exp") || "0", 10);
+
+function gmailSetupHelp() {
+  return `<div class="mailsetup">
+    <h3>One-time setup (about 2 minutes)</h3>
+    <ol>
+      <li><b>Allow Google sign-in:</b> Firebase console → <i>Authentication → Sign-in method</i> → click <b>Google</b> → <b>Enable</b> → Save.</li>
+      <li><b>Turn on the Gmail API:</b> Google Cloud console (project <i>rich-text-64378</i>) → <i>APIs &amp; Services → Library</i> → search <b>Gmail API</b> → <b>Enable</b>.</li>
+      <li><b>Allow yourself:</b> <i>APIs &amp; Services → OAuth consent screen</i> → if it says <i>Testing</i>, add your own Gmail address under <b>Test users</b>.</li>
+      <li>Come back here and click <b>Connect Gmail</b> again.</li>
+    </ol>
+  </div>`;
+}
+
+async function ensureGmailToken() {
+  const user = firebase.auth().currentUser;
+  if (!user) throw new Error("Sign in to your Rich Office account first.");
+  if (gmailToken && Date.now() < gmailTokenExp - 60000) return gmailToken;
+  const provider = gmailProvider();
+  const linked = user.providerData.some(p => p.providerId === "google.com");
+  const result = linked
+    ? await user.reauthenticateWithPopup(provider)
+    : await user.linkWithPopup(provider);
+  gmailToken = (result.credential && result.credential.accessToken) || "";
+  if (!gmailToken) throw new Error("Google did not return a mail token — try again.");
+  gmailTokenExp = Date.now() + 55 * 60 * 1000;
+  localStorage.setItem("rt-gmail-token", gmailToken);
+  localStorage.setItem("rt-gmail-exp", String(gmailTokenExp));
+  return gmailToken;
+}
+
+function decodeB64Url(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function gmailBodyText(msg) {
+  const pick = part => {
+    if (!part) return "";
+    if (part.mimeType === "text/plain" && part.body && part.body.data) return decodeB64Url(part.body.data);
+    if (part.parts) for (const p of part.parts) { const t = pick(p); if (t) return t; }
+    return "";
+  };
+  return pick(msg.payload).trim() || (msg.snippet || "");
+}
+
+async function gmailApi(path, opts) {
+  const token = await ensureGmailToken();
+  const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + path, {
+    ...(opts || {}),
+    headers: { Authorization: "Bearer " + token, ...((opts && opts.headers) || {}) },
+  });
+  if (!res.ok) {
+    let detail = "";
+    try { detail = (await res.json()).error.message; } catch (e) {}
+    const err = new Error(detail || ("Gmail error " + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+function b64urlMime(to, subject, body) {
+  const mime = ["To: " + to, "Subject: " + subject, 'Content-Type: text/plain; charset="UTF-8"', "", body].join("\r\n");
+  const bytes = new TextEncoder().encode(mime);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function headerValue(msg, name) {
+  const h = msg.payload && msg.payload.headers && msg.payload.headers.find(x => x.name.toLowerCase() === name.toLowerCase());
+  return h ? h.value : "";
+}
+
+function showMail() {
+  whoami.textContent = accountLabel();
+  signoutBtn.classList.remove("hidden");
+  topnav.classList.remove("hidden");
+  markNav("mail");
+  if (!CLOUD_ENABLED || !cloudUser) {
+    app.innerHTML = `<div class="mailshell"><div class="mailmain"><h1>✉ Rich Mail</h1>
+      <p class="mailhint">Rich Mail sends and receives real email through your own Gmail. Sign in to your Rich Office account first, then come back here.</p>
+      <button class="btn gold" onclick="location.hash='#/home/doc'">← Back to Rich Office</button></div></div>`;
+    return;
+  }
+  app.innerHTML = `
+    <div class="mailshell">
+      <div class="mailside">
+        <button class="btn gold" id="mail-compose">✉ Compose</button>
+        <button class="mailbox" id="mail-inbox">📥 Inbox</button>
+        <button class="mailbox" id="mail-sent">📤 Sent</button>
+        <button class="mailback" onclick="location.hash='#/home/doc'">← Back to Rich Office</button>
+      </div>
+      <div class="mailmain" id="mailmain"></div>
+    </div>`;
+  const main = document.getElementById("mailmain");
+  let box = "inbox";
+  let openMsgId = null;
+
+  const esc = s => escapeHtml(String(s == null ? "" : s));
+  const shortAddr = a => (a || "").replace(/^.*?</, "<").replace(/[<>"]/g, "").trim() || a || "";
+  const fmtWhen = ms => new Date(parseInt(ms, 10)).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  const connectScreen = (msg) => {
+    main.innerHTML = `<h1>✉ Rich Mail</h1>
+      <p class="mailhint">Rich Mail sends and receives real email through your own Gmail account. Your password is never seen by this site — Google handles the sign-in.</p>
+      ${msg ? `<div class="mailerr">${esc(msg)}</div>` : ""}
+      <button class="btn gold" id="mail-connect">🔗 Connect Gmail</button>
+      ${gmailSetupHelp()}`;
+    main.querySelector("#mail-connect").onclick = async () => {
+      main.innerHTML = `<p class="mailhint">Connecting…</p>`;
+      try { await ensureGmailToken(); render(); }
+      catch (e) { connectScreen(e.code === "auth/popup-closed-by-user" ? "Sign-in window closed — try again." : e.message); }
+    };
+  };
+
+  const errScreen = (e, retry) => {
+    const api403 = e.status === 403;
+    main.innerHTML = `<h1>✉ Rich Mail</h1>
+      <div class="mailerr">${esc(e.message)}</div>
+      ${api403 ? gmailSetupHelp() : ""}
+      <button class="btn gold" id="mail-retry">↻ Try again</button>
+      <button class="btn ghost" id="mail-reconnect">🔗 Reconnect Gmail</button>`;
+    main.querySelector("#mail-retry").onclick = retry;
+    main.querySelector("#mail-reconnect").onclick = () => {
+      gmailToken = ""; gmailTokenExp = 0;
+      localStorage.removeItem("rt-gmail-token");
+      localStorage.removeItem("rt-gmail-exp");
+      connectScreen("");
+    };
+  };
+
+  const renderList = async () => {
+    main.innerHTML = `<p class="mailhint">Loading ${box === "inbox" ? "inbox" : "sent mail"}…</p>`;
+    let list;
+    try {
+      list = await gmailApi(`messages?labelIds=${box === "inbox" ? "INBOX" : "SENT"}&maxResults=25`);
+    } catch (e) { errScreen(e, renderList); return; }
+    const ids = (list.messages || []).map(m => m.id);
+    const msgs = await Promise.all(ids.map(id =>
+      gmailApi(`messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`)
+        .catch(() => null)));
+    const rows = msgs.filter(Boolean).map(m => ({
+      id: m.id,
+      from: shortAddr(headerValue(m, "From")),
+      to: shortAddr(headerValue(m, "To")),
+      subject: headerValue(m, "Subject") || "(no subject)",
+      when: m.internalDate,
+      snippet: m.snippet || "",
+    }));
+    main.innerHTML = `<h1>${box === "inbox" ? "📥 Inbox" : "📤 Sent"}</h1>
+      <div class="maillist">${rows.map(r => `
+        <div class="mailrow" data-id="${r.id}">
+          <span class="mfrom">${esc(box === "inbox" ? r.from : "To: " + r.to)}</span>
+          <span class="msubj">${esc(r.subject)}</span>
+          <span class="msnip">${esc(r.snippet.slice(0, 90))}</span>
+          <span class="mwhen">${esc(fmtWhen(r.when))}</span>
+        </div>`).join("") || `<div class="empty">Nothing here yet.</div>`}</div>`;
+    main.querySelectorAll(".mailrow").forEach(row => {
+      row.onclick = () => { openMsgId = row.dataset.id; renderRead(); };
+    });
+  };
+
+  const renderRead = async () => {
+    main.innerHTML = `<p class="mailhint">Opening message…</p>`;
+    let m;
+    try { m = await gmailApi(`messages/${openMsgId}?format=full`); }
+    catch (e) { errScreen(e, renderRead); return; }
+    const bodyText = gmailBodyText(m);
+    main.innerHTML = `<button class="mini" id="mail-back">← ${box === "inbox" ? "Inbox" : "Sent"}</button>
+      <div class="mailread">
+        <h2>${esc(headerValue(m, "Subject") || "(no subject)")}</h2>
+        <div class="mailmeta"><b>From:</b> ${esc(headerValue(m, "From"))} &nbsp; <b>To:</b> ${esc(headerValue(m, "To"))} &nbsp; <b>${esc(fmtWhen(m.internalDate))}</b></div>
+        <pre class="mailbody">${esc(bodyText)}</pre>
+        <button class="btn gold" id="mail-reply">↩ Reply</button>
+      </div>`;
+    main.querySelector("#mail-back").onclick = () => { openMsgId = null; renderList(); };
+    main.querySelector("#mail-reply").onclick = () => {
+      const from = headerValue(m, "From").match(/<([^>]+)>/);
+      const addr = from ? from[1] : headerValue(m, "From");
+      renderCompose(addr, /^re:/i.test(headerValue(m, "Subject")) ? headerValue(m, "Subject") : "Re: " + (headerValue(m, "Subject") || ""));
+    };
+  };
+
+  const renderCompose = (to, subject, body) => {
+    main.innerHTML = `<h1>✉ Compose</h1>
+      <div class="compose">
+        <label>To</label><input id="cm-to" value="${esc(to || "")}" placeholder="someone@example.com" spellcheck="false" autocomplete="off">
+        <label>Subject</label><input id="cm-subject" value="${esc(subject || "")}" placeholder="Subject" spellcheck="false">
+        <label>Message</label><textarea id="cm-body" rows="10" placeholder="Write your email…"></textarea>
+        <div class="composeren"><button class="btn gold" id="cm-send">📤 Send</button><span id="cm-status" class="mailhint"></span></div>
+      </div>`;
+    main.querySelector("#cm-send").onclick = async () => {
+      const to = main.querySelector("#cm-to").value.trim();
+      const subject = main.querySelector("#cm-subject").value.trim();
+      const body = main.querySelector("#cm-body").value;
+      const status = main.querySelector("#cm-status");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { status.textContent = "That email address doesn't look right."; return; }
+      status.textContent = "Sending…";
+      try {
+        await gmailApi("messages/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ raw: b64urlMime(to, subject, body) }) });
+        status.textContent = "Sent ✓";
+        box = "sent";
+        openMsgId = null;
+        setTimeout(renderList, 400);
+      } catch (e) { errScreen(e, () => renderCompose(to, subject, body)); }
+    };
+  };
+
+  const render = () => {
+    document.querySelectorAll(".mailside .mailbox").forEach(b => b.classList.remove("on"));
+    document.getElementById("mail-" + box).classList.add("on");
+    if (!gmailToken || Date.now() >= gmailTokenExp - 60000) { connectScreen(""); return; }
+    if (openMsgId) renderRead();
+    else if (box === "compose") renderCompose();
+    else renderList();
+  };
+
+  document.getElementById("mail-compose").onclick = () => { box = "compose"; openMsgId = null; render(); };
+  document.getElementById("mail-inbox").onclick = () => { box = "inbox"; openMsgId = null; render(); };
+  document.getElementById("mail-sent").onclick = () => { box = "sent"; openMsgId = null; render(); };
+  render();
+}
+
 /* ------------------------------ routing ----------------------------- */
 
 signoutBtn.onclick = async () => {
@@ -2795,6 +3074,7 @@ async function route() {
     if (!cloudUser) banner.textContent = "Running in local mode — create an account below to keep documents in the cloud.";
   }
   if (location.hash === "#/guide") { showGuide(); return; }
+  if (location.hash === "#/mail") { showMail(); return; }
   const signedIn = cloudUser || localStore.sessionName();
   if (!signedIn) { showAuth(); return; }
   topnav.classList.remove("hidden");
