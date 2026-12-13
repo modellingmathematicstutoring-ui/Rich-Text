@@ -159,6 +159,13 @@
   .pslide.anim-push { animation: trPush .6s ease both; }
   .pslide.anim-wipe { animation: trWipe .6s ease both; }
   .pslide.anim-cover { animation: trCover .6s ease both; }
+  .guide-btn { margin-top: 14px; }
+  .guide { max-width: 780px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 32px 40px; color: #2d3748; }
+  .guide h1 { margin-top: 12px; color: #b8860b; }
+  .guide h2 { color: #8a6d1a; margin-top: 26px; border-bottom: 2px solid #f3e5bb; padding-bottom: 6px; }
+  .guide ul { padding-left: 22px; line-height: 1.65; }
+  .guide li { margin-bottom: 7px; }
+  .guide p { line-height: 1.65; }
   .slide-thumb.dragging { opacity: .45; }
   .slide-thumb.dragover { border-color: var(--gold); border-style: dashed; }
   .slide-thumb .chip { width: 11px; height: 11px; border-radius: 3px; border: 1px solid #cbd2d9; display: inline-block; vertical-align: -1px; }
@@ -171,6 +178,7 @@
     <a data-nav="doc" href="#/home/doc">📄 Documents</a>
     <a data-nav="sheet" href="#/home/sheet">📊 Spreadsheets</a>
     <a data-nav="slides" href="#/home/slides">🎞 Presentations</a>
+    <a href="#/guide" title="What is Rich Office?">❓ Help</a>
   </nav>
   <span class="user" id="whoami"></span>
   <button id="signout" class="hidden">Sign out</button>
@@ -1064,12 +1072,14 @@ function showAuth() {
         ? `New here? <a id="auth-switch">Create an account</a>`
         : `Already have an account? <a id="auth-switch">Sign in</a>`}</div>
       <div class="localnote">or <a id="auth-local">continue without an account (this browser only)</a></div>
+      <button class="btn ghost guide-btn" id="guide-btn">📖 What is Rich Office? Take the tour</button>
     </div>`;
   document.getElementById("auth-switch").onclick = () => {
     authMode = authMode === "signin" ? "signup" : "signin";
     showAuth();
   };
   document.getElementById("auth-local").onclick = () => showLocalAuth();
+  document.getElementById("guide-btn").onclick = () => { location.hash = "#/guide"; route(); };
   document.getElementById("auth-go").onclick = async () => {
     const email = document.getElementById("auth-email").value.trim();
     const pass = document.getElementById("auth-pass").value;
@@ -1098,8 +1108,10 @@ function showLocalAuth() {
       <button class="primary" id="auth-go">Use this profile</button>
       <div class="err" id="auth-err"></div>
       ${CLOUD_ENABLED ? '<div class="mode"><a id="auth-back">← Back to account sign-in</a></div>' : ""}
+      <button class="btn ghost guide-btn" id="guide-btn">📖 What is Rich Office? Take the tour</button>
     </div>`;
   if (CLOUD_ENABLED) document.getElementById("auth-back").onclick = () => showAuth();
+  document.getElementById("guide-btn").onclick = () => { location.hash = "#/guide"; route(); };
   document.getElementById("auth-go").onclick = () => {
     const name = document.getElementById("auth-user").value.trim();
     const pin = document.getElementById("auth-pin").value.trim();
@@ -1113,6 +1125,64 @@ function showLocalAuth() {
     route();
   };
   document.getElementById("auth-user").focus();
+}
+
+/* ----------------------------- guide view --------------------------- */
+
+function showGuide() {
+  whoami.textContent = "";
+  signoutBtn.classList.add("hidden");
+  topnav.classList.add("hidden");
+  const backHash = (cloudUser || localStore.sessionName()) ? "#/home/doc" : "#";
+  app.innerHTML = `
+    <div class="guide">
+      <button class="btn ghost" id="guide-back">← Back</button>
+      <h1>📖 What is Rich Office?</h1>
+      <p><b>Rich Office is a free office suite that runs entirely in your web browser</b> — like Word, Excel and PowerPoint combined into one golden website. Nothing to install, nothing to buy: you just open the site and start creating. Everything you make is saved automatically, and the three big tools are <b>Documents</b>, <b>Spreadsheets</b> and <b>Presentations</b> — you can switch between them using the black bar across the top.</p>
+
+      <h2>🏦 Accounts and saving</h2>
+      <ul>
+        <li><b>Create an account</b> with your email and a password, and everything you write is saved <i>to the cloud</i> — it follows you to any device you sign in on.</li>
+        <li><b>Continue without an account</b> keeps your work in this browser only (handy for a quick try, but it won't follow you to other computers).</li>
+        <li>Everything <b>saves automatically</b> as you type — there is no save button to remember. The little note next to the title tells you when it has saved.</li>
+        <li>From any home page you can delete old files with the ✕ on their card.</li>
+      </ul>
+
+      <h2>📄 Documents</h2>
+      <ul>
+        <li>A document is made of <b>pages</b> — the tabs along the top. Double-click a tab to rename it, ＋ Page adds another.</li>
+        <li>The toolbar does the classics: <b>fonts</b> (including Nunito), <b>font size</b>, <b>bold, italic, underline, strikethrough</b>, the <b>text colour</b> square, and alignment — left, centre, right and <b>justified</b>.</li>
+        <li><b>▥ Columns</b> splits the page's text into two newspaper-style columns. Each page remembers its own setting.</li>
+        <li><b>🔍 Find</b> (or Ctrl+F) searches the whole page and shows how many matches there are.</li>
+        <li>You can <b>drag and drop pictures</b> straight into the text — from your computer or from a web page.</li>
+        <li><b>⬆ Import .docx</b> opens an existing Word file, and <b>⬇ Download document</b> gives you a real .docx that opens in Word.</li>
+      </ul>
+
+      <h2>📊 Spreadsheets</h2>
+      <ul>
+        <li>A grid of cells, just like Excel. <b>Click a cell and start typing</b> — the text box appears inside the cell itself.</li>
+        <li><b>Arrow keys</b> move the selected cell, <b>Enter</b> moves down, <b>Tab</b> moves right, <b>Delete</b> clears. Double-click (or F2) edits what's already there.</li>
+        <li>Select a <b>whole group</b> of cells by dragging a rectangle across them, or click one cell and Shift-click another — then you can colour them all at once with the 🎨 swatch in the formula bar. ✕ No colour removes the colour.</li>
+        <li><b>Formulas</b> work: start with = and try <b>=A1+B2</b>, <b>=SUM(A1:A10)</b>, <b>=AVERAGE</b>, <b>MIN</b>, <b>MAX</b> or <b>COUNT</b>.</li>
+        <li><b>⬇ Download spreadsheet</b> gives you a real .xlsx that opens in Excel — colours included.</li>
+      </ul>
+
+      <h2>🎞 Presentations</h2>
+      <ul>
+        <li>Each slide is a canvas: click <b>＋ Text box</b> and put text <b>anywhere you like</b> — drag boxes to move them, drag the gold corner dot to resize, double-click to type, and the ✕ in the corner (or the Delete key) removes a box.</li>
+        <li>Style any text box with the toolbar: <b>colour, size, bold, italic, underline</b> and alignment.</li>
+        <li><b>🖼 Images</b> opens a side panel: search Google Images, paste a picture's address, or upload one from your device. You can also just <b>drag and drop</b> a picture onto the slide.</li>
+        <li>Every slide can have its own <b>background colour</b> and its own <b>transition</b> — Fade, Push up, Wipe or Slide in.</li>
+        <li><b>▶ Present</b> goes full-screen: arrow keys or a click move through the slides with your transitions playing, and Esc leaves. <b>Drag slides up and down</b> in the left list to reorder them.</li>
+        <li><b>⬇ Download presentation</b> gives you a real .pptx that opens in PowerPoint — backgrounds, transitions and pictures included.</li>
+      </ul>
+
+      <h2>💰 The idea</h2>
+      <p>The gold, the banknotes and the coins are just for fun — Rich Office keeps your ideas <i>rich</i>, and costs you nothing. Pick Documents, Spreadsheets or Presentations in the black bar at the top, press the big gold <b>＋ New</b> button, and start creating.</p>
+      <button class="btn gold" id="guide-cta">Get started →</button>
+    </div>`;
+  document.getElementById("guide-back").onclick = () => { location.hash = backHash; route(); };
+  document.getElementById("guide-cta").onclick = () => { location.hash = backHash; route(); };
 }
 
 /* ----------------------------- home view ---------------------------- */
@@ -2358,6 +2428,7 @@ async function route() {
     banner.classList.toggle("hidden", !!cloudUser);
     if (!cloudUser) banner.textContent = "Running in local mode — create an account below to keep documents in the cloud.";
   }
+  if (location.hash === "#/guide") { showGuide(); return; }
   const signedIn = cloudUser || localStore.sessionName();
   if (!signedIn) { showAuth(); return; }
   topnav.classList.remove("hidden");
