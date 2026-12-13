@@ -159,6 +159,40 @@
   .pslide.anim-push { animation: trPush .6s ease both; }
   .pslide.anim-wipe { animation: trWipe .6s ease both; }
   .pslide.anim-cover { animation: trCover .6s ease both; }
+  .formbuild { max-width: 760px; margin: 18px auto; padding: 0 16px; }
+  .qcard { background: #fff; border: 1px solid #dfe3e8; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .qhead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .qnum { background: var(--gold); color: #fff; border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .qcard .qtype { border: 1px solid #cbd2d9; border-radius: 6px; padding: 4px 6px; font-size: 12px; }
+  .qcard .mini, .qcard .mini.addopt { border: 1px solid #cbd2d9; background: #fff; border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer; color: #4a5568; }
+  .qcard .mini:hover { background: #edf0f3; }
+  .qcard .mini:disabled { opacity: .4; cursor: default; }
+  .qcard .qdel { color: #c53030; }
+  .qreq { font-size: 12px; color: #4a5568; display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+  .qtext { width: 100%; box-sizing: border-box; border: 1px solid #cbd2d9; border-radius: 8px; padding: 9px 10px; font-size: 14px; }
+  .opts { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .optrow { display: flex; gap: 6px; width: 60%; min-width: 240px; }
+  .optval { flex: 1; border: 1px solid #cbd2d9; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  .optdel { border: 0; background: none; color: #a0aec0; cursor: pointer; }
+  .optdel:hover { color: #c53030; }
+  .formfill, .formresults { max-width: 680px; margin: 18px auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.1); padding: 26px 32px; }
+  .formfill h2, .formresults h2 { margin-top: 0; color: #b8860b; }
+  .qfill { margin-bottom: 20px; }
+  .qflabel { display: block; font-weight: 700; font-size: 14px; color: #2d3748; margin-bottom: 6px; }
+  .qflabel .req { color: #c53030; }
+  .qflabel .qkind { font-weight: 400; color: #7a8494; font-size: 12px; }
+  .qfbody .shortans, .qfbody .longans, .qfbody .drop { width: 100%; box-sizing: border-box; border: 1px solid #cbd2d9; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit; }
+  .qfbody .opt { display: block; margin: 6px 0; font-size: 14px; color: #2d3748; cursor: pointer; }
+  .stars .star { font-size: 28px; border: 0; background: none; cursor: pointer; color: #d69e2e; padding: 0 2px; }
+  .fillnote { font-size: 12px; color: #7a8494; margin-left: 10px; }
+  .qresult { margin-bottom: 22px; }
+  .bar { position: relative; background: #edf0f3; border-radius: 6px; height: 26px; margin: 6px 0; overflow: hidden; }
+  .barfill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); opacity: .55; border-radius: 6px; }
+  .barlabel { position: absolute; left: 8px; top: 4px; font-size: 13px; color: #2d3748; }
+  .barcount { position: absolute; right: 8px; top: 4px; font-size: 13px; font-weight: 700; color: #4a5568; }
+  .anslist { margin: 6px 0; padding-left: 20px; font-size: 14px; color: #2d3748; line-height: 1.6; }
+  .noans { font-size: 13px; color: #a0aec0; font-style: italic; }
+  .resultbtns { display: flex; gap: 10px; margin-top: 10px; }
   .guide-btn { margin-top: 14px; }
   .guide { max-width: 780px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.1); padding: 32px 40px; color: #2d3748; }
   .guide h1 { margin-top: 12px; color: #b8860b; }
@@ -178,6 +212,7 @@
     <a data-nav="doc" href="#/home/doc">📄 Documents</a>
     <a data-nav="sheet" href="#/home/sheet">📊 Spreadsheets</a>
     <a data-nav="slides" href="#/home/slides">🎞 Presentations</a>
+    <a data-nav="form" href="#/home/form">📋 Questionnaires</a>
     <a href="#/guide" title="What is Rich Office?">❓ Help</a>
   </nav>
   <span class="user" id="whoami"></span>
@@ -891,6 +926,16 @@ function allLocalDocs() {
   return Object.values(users).flatMap(u => Object.values(u.docs || {}));
 }
 
+const FORM_TYPES = [
+  ["short", "Short answer"],
+  ["long", "Long answer"],
+  ["choice", "Multiple choice (pick one)"],
+  ["checkbox", "Tick boxes (pick many)"],
+  ["dropdown", "Dropdown menu"],
+  ["rating", "Star rating (1–5)"],
+];
+const formTypeLabel = t => { const f = FORM_TYPES.find(x => x[0] === t); return f ? f[1] : t; };
+
 /* normalize any stored item to its kind's shape (keeps every field; nothing deleted) */
 function normalizeDoc(d) {
   const out = { id: d.id, kind: d.kind || "doc", created: d.created || Date.now(), modified: d.modified || Date.now() };
@@ -916,6 +961,19 @@ function normalizeDoc(d) {
           return sl;
         })
       : [{ id: uid(), title: "Slide 1", body: "", bg: "#ffffff", transition: "", elements: [] }];
+  } else if (out.kind === "form") {
+    out.title = d.title || "Untitled questionnaire";
+    out.questions = (Array.isArray(d.questions) ? d.questions : []).map(q => ({
+      id: q.id || uid(),
+      type: FORM_TYPES.some(t => t[0] === q.type) ? q.type : "short",
+      text: q.text || "",
+      options: Array.isArray(q.options) ? q.options.map(o => String(o)) : [],
+      required: !!q.required,
+    }));
+    out.responses = (Array.isArray(d.responses) ? d.responses : []).map(r => ({
+      id: r.id || uid(), submitted: r.submitted || Date.now(),
+      answers: (r.answers && typeof r.answers === "object" && !Array.isArray(r.answers)) ? r.answers : {},
+    }));
   } else {
     out.kind = "doc";
     out.title = d.title || "Untitled";
@@ -939,6 +997,7 @@ async function persistDoc(doc) {
   const clean = normalizeDoc(doc);
   const payload = { title: clean.title, kind: clean.kind, created: clean.created, modified: clean.modified };
   if (clean.kind === "sheet") { payload.cells = clean.cells; payload.fills = clean.fills; }
+  else if (clean.kind === "form") { payload.questions = clean.questions; payload.responses = clean.responses; }
   else if (clean.kind === "slides") payload.slides = clean.slides;
   else payload.tabs = clean.tabs;
   if (mode() === "cloud") {
@@ -989,6 +1048,7 @@ const KIND_META = {
   doc: { title: "Documents", notes: "💵 💸 💰 💶 🪙", emoji: "📄", empty: "No documents yet — create one, or import an existing .docx file. 💰" },
   sheet: { title: "Spreadsheets", notes: "📊 📈 💹 🧮", emoji: "📊", empty: "No spreadsheets yet — create one and start crunching numbers. 📊" },
   slides: { title: "Presentations", notes: "🎞 📽 🎬", emoji: "🎞", empty: "No presentations yet — create one and take the stage. 🎞" },
+  form: { title: "Questionnaires", notes: "📋 🗳 📝 🖊", emoji: "📋", empty: "No questionnaires yet — create one and start asking. 📋" },
 };
 
 function escapeHtml(s) {
@@ -1009,6 +1069,10 @@ function wordCount(html) {
 }
 
 function docSummary(d) {
+  if (d.kind === "form") {
+    const n = (d.questions || []).length, r = (d.responses || []).length;
+    return `${n} question${n === 1 ? "" : "s"} · ${r} response${r === 1 ? "" : "s"}`;
+  }
   if (d.kind === "sheet") {
     const n = Object.keys(d.cells).length;
     return `${n} cell${n === 1 ? "" : "s"} filled`;
@@ -1018,6 +1082,9 @@ function docSummary(d) {
 }
 
 function docPreview(d) {
+  if (d.kind === "form") {
+    return (d.questions || []).map(q => q.text).filter(Boolean).slice(0, 3).join(" · ");
+  }
   if (d.kind === "sheet") {
     const vals = Object.values(d.cells).filter(v => String(v).trim() !== "").slice(0, 6);
     return vals.length ? vals.map(v => String(v)).join(", ") : "";
@@ -1127,6 +1194,304 @@ function showLocalAuth() {
   document.getElementById("auth-user").focus();
 }
 
+/* --------------------------- form editor ---------------------------- */
+
+function formAnswerInputs(q) {
+  if (q.type === "choice") {
+    return q.options.map((o, i) => `<label class="opt"><input type="radio" name="q_${q.id}" value="${escapeHtml(o)}"> ${escapeHtml(o)}</label>`).join("");
+  }
+  if (q.type === "checkbox") {
+    return q.options.map((o, i) => `<label class="opt"><input type="checkbox" name="q_${q.id}" value="${escapeHtml(o)}"> ${escapeHtml(o)}</label>`).join("");
+  }
+  if (q.type === "dropdown") {
+    return `<select class="drop" name="q_${q.id}"><option value="">— choose —</option>${q.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join("")}</select>`;
+  }
+  if (q.type === "rating") {
+    return `<div class="stars" data-q="${q.id}">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star" data-v="${n}" title="${n}">☆</button>`).join("")}</div>`;
+  }
+  if (q.type === "long") {
+    return `<textarea class="longans" name="q_${q.id}" rows="4" placeholder="Your answer…"></textarea>`;
+  }
+  return `<input class="shortans" name="q_${q.id}" placeholder="Your answer…" autocomplete="off">`;
+}
+
+function showFormEditor(docData) {
+  docState = normalizeDoc(docData);
+  let view = "build";
+  let draft = {};
+  app.innerHTML = `
+    ${editbarHtml("form", docState, "DOWNLOAD QUESTIONS")}
+    <div class="slidebar">
+      <button id="fv-build">🔧 Build</button>
+      <button id="fv-preview">👁 Fill in</button>
+      <button id="fv-results">📈 Results</button>
+      <span class="sep"></span>
+      <span id="forminfo"></span>
+    </div>
+    <div id="formbody"></div>
+    <div id="status"></div>`;
+
+  const savedot = document.getElementById("savedot");
+  const body = document.getElementById("formbody");
+
+  const saveNow = async () => {
+    docState.title = document.getElementById("title").value.trim() || "Untitled questionnaire";
+    docState.modified = Date.now();
+    try {
+      await persistDoc(docState);
+      savedot.textContent = mode() === "cloud" ? "Saved to cloud ✓" : "Saved ✓";
+    } catch (e) {
+      savedot.textContent = "Save failed — check connection";
+    }
+  };
+  const scheduleSave = () => {
+    savedot.textContent = "Editing…";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(saveNow, mode() === "cloud" ? 900 : 500);
+  };
+  scheduleSaveFn = scheduleSave;
+
+  /* ---------- build ---------- */
+
+  const optionInputs = q => q.options.map((o, i) => `
+    <div class="optrow">
+      <input class="optval" data-qi data-oi="${i}" value="${escapeHtml(o)}" placeholder="Option ${i + 1}" spellcheck="false">
+      <button class="optdel" data-optdel="${i}" title="Remove option">✕</button>
+    </div>`).join("");
+
+  const renderBuild = () => {
+    if (!docState.questions.length) {
+      body.innerHTML = `
+        <div class="formbuild">
+          <div class="empty">No questions yet. Add your first question below. 📋</div>
+          <button class="btn gold" id="addq">＋ Add question</button>
+        </div>`;
+      body.querySelector("#addq").onclick = addQuestion;
+      return;
+    }
+    body.innerHTML = `<div class="formbuild">` + docState.questions.map((q, i) => `
+      <div class="qcard" data-q="${q.id}">
+        <div class="qhead">
+          <span class="qnum">${i + 1}</span>
+          <select class="qtype" data-type="${q.id}">${FORM_TYPES.map(t => `<option value="${t[0]}" ${q.type === t[0] ? "selected" : ""}>${t[1]}</option>`).join("")}</select>
+          <button class="mini" data-up="${i}" title="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="mini" data-down="${i}" title="Move down" ${i === docState.questions.length - 1 ? "disabled" : ""}>↓</button>
+          <label class="qreq"><input type="checkbox" data-req="${q.id}" ${q.required ? "checked" : ""}> Required</label>
+          <button class="mini qdel" data-qdel="${q.id}" title="Delete question">✕</button>
+        </div>
+        <input class="qtext" data-text="${q.id}" value="${escapeHtml(q.text)}" placeholder="Type your question here…" spellcheck="true">
+        ${["choice", "checkbox", "dropdown"].includes(q.type) ? `
+          <div class="opts">${optionInputs(q)}
+            <button class="mini addopt" data-addopt="${q.id}">＋ Option</button>
+          </div>` : ""}
+      </div>`).join("") + `
+      <button class="btn gold" id="addq">＋ Add question</button>
+    </div>`;
+
+    body.querySelector("#addq").onclick = addQuestion;
+    body.querySelectorAll(".qcard").forEach(card => {
+      const q = docState.questions.find(x => x.id === card.dataset.q);
+      card.querySelector(`[data-type="${q.id}"]`).onchange = e => { q.type = e.target.value; renderBuild(); scheduleSave(); };
+      card.querySelector(`[data-text="${q.id}"]`).addEventListener("input", e => { q.text = e.target.value; scheduleSave(); });
+      card.querySelector(`[data-req="${q.id}"]`).onchange = e => { q.required = e.target.checked; scheduleSave(); };
+      card.querySelector(`[data-qdel="${q.id}"]`).onclick = () => {
+        docState.questions = docState.questions.filter(x => x.id !== q.id);
+        renderBuild(); scheduleSave();
+      };
+      const up = card.querySelector(`[data-up]`), down = card.querySelector(`[data-down]`);
+      if (up) up.onclick = () => moveQuestion(parseInt(up.dataset.up, 10), -1);
+      if (down) down.onclick = () => moveQuestion(parseInt(down.dataset.down, 10), 1);
+      card.querySelectorAll(".optval").forEach(inp => {
+        inp.addEventListener("input", () => { q.options[parseInt(inp.dataset.oi, 10)] = inp.value; scheduleSave(); });
+      });
+      card.querySelectorAll("[data-optdel]").forEach(btn => {
+        btn.onclick = () => { q.options.splice(parseInt(btn.dataset.optdel, 10), 1); renderBuild(); scheduleSave(); };
+      });
+      const addopt = card.querySelector("[data-addopt]");
+      if (addopt) addopt.onclick = () => { q.options.push(`Option ${q.options.length + 1}`); renderBuild(); scheduleSave(); };
+    });
+  };
+
+  const addQuestion = () => {
+    docState.questions.push({ id: uid(), type: "short", text: "", options: [], required: false });
+    renderBuild();
+    scheduleSave();
+    const inputs = body.querySelectorAll(".qtext");
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  };
+  const moveQuestion = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= docState.questions.length) return;
+    const [q] = docState.questions.splice(i, 1);
+    docState.questions.splice(j, 0, q);
+    renderBuild();
+    scheduleSave();
+  };
+
+  /* ---------- preview / fill in ---------- */
+
+  const renderPreview = () => {
+    draft = {};
+    body.innerHTML = `<div class="formfill">
+      <h2>${escapeHtml(docState.title)}</h2>
+      ${docState.questions.length ? docState.questions.map((q, i) => `
+        <div class="qfill" data-qf="${q.id}">
+          <label class="qflabel">${i + 1}. ${escapeHtml(q.text || "(no question)")} ${q.required ? '<span class="req">*</span>' : ""}</label>
+          <div class="qfbody">${formAnswerInputs(q)}</div>
+        </div>`).join("") : `<div class="empty">This questionnaire has no questions yet — add some in Build.</div>`}
+      ${docState.questions.length ? `<button class="btn gold" id="submitq">✓ Submit response</button>
+      <span class="fillnote">Responses are saved to Results.</span>` : ""}
+    </div>`;
+    body.querySelectorAll(".stars").forEach(st => {
+      const q = docState.questions.find(x => x.id === st.dataset.q);
+      st.querySelectorAll(".star").forEach(btn => {
+        btn.onclick = () => {
+          draft[q.id] = parseInt(btn.dataset.v, 10);
+          st.querySelectorAll(".star").forEach(b => b.textContent = parseInt(b.dataset.v, 10) <= draft[q.id] ? "★" : "☆");
+        };
+      });
+    });
+    const submit = body.querySelector("#submitq");
+    if (submit) submit.onclick = async () => {
+      const answers = {};
+      for (const q of docState.questions) {
+        let v = draft[q.id];
+        if (v === undefined) {
+          if (q.type === "checkbox") v = [...body.querySelectorAll(`[name="q_${q.id}"]:checked`)].map(el => el.value);
+          else {
+            const el = body.querySelector(`[name="q_${q.id}"]`);
+            v = el ? el.value : "";
+            if (q.type === "short" || q.type === "long") v = v.trim();
+          }
+        }
+        if (q.required && (v === "" || v === undefined || (Array.isArray(v) && !v.length))) {
+          alert(`Please answer question ${docState.questions.indexOf(q) + 1}.`);
+          return;
+        }
+        if (v !== "" && v !== undefined && !(Array.isArray(v) && !v.length)) answers[q.id] = v;
+      }
+      docState.responses.push({ id: uid(), submitted: Date.now(), answers });
+      await saveNow();
+      view = "results";
+      render();
+    };
+  };
+
+  /* ---------- results ---------- */
+
+  const countAnswers = (q) => {
+    const counts = {};
+    if (q.type === "rating") [1, 2, 3, 4, 5].forEach(n => counts[String(n)] = 0);
+    else (q.options || []).forEach(o => counts[o] = 0);
+    for (const r of docState.responses) {
+      const v = r.answers[q.id];
+      if (v === undefined) continue;
+      const list = Array.isArray(v) ? v : [v];
+      for (const item of list) counts[item] = (counts[item] || 0) + 1;
+    }
+    return counts;
+  };
+
+  const renderResults = () => {
+    const n = docState.responses.length;
+    body.innerHTML = `<div class="formresults">
+      <h2>${n} response${n === 1 ? "" : "s"}</h2>
+      ${n ? "" : `<div class="empty">No responses yet — open <b>👁 Fill in</b> to try your questionnaire, and every submission lands here.</div>`}
+      ${docState.questions.map((q, i) => {
+        let inner = "";
+        if (["choice", "checkbox", "dropdown", "rating"].includes(q.type)) {
+          const counts = countAnswers(q);
+          const max = Math.max(1, ...Object.values(counts));
+          inner = Object.entries(counts).map(([label, c]) => `
+            <div class="bar"><div class="barfill" style="width:${Math.round((c / max) * 100)}%"></div>
+              <span class="barlabel">${escapeHtml(q.type === "rating" ? "★".repeat(+label) : label)}</span>
+              <span class="barcount">${c}</span></div>`).join("");
+        } else {
+          const answers = docState.responses.map(r => r.answers[q.id]).filter(v => v !== undefined && v !== "").reverse();
+          inner = answers.length
+            ? `<ul class="anslist">${answers.map(a => `<li>${escapeHtml(String(a))}</li>`).join("")}</ul>`
+            : `<div class="noans">No written answers yet.</div>`;
+        }
+        return `<div class="qresult"><label class="qflabel">${i + 1}. ${escapeHtml(q.text || "(no question)")} <span class="qkind">(${formTypeLabel(q.type)})</span></label>${inner}</div>`;
+      }).join("")}
+      ${n ? `<div class="resultbtns">
+        <button class="btn gold" id="dl-results">⬇ Results as .xlsx</button>
+        <button class="btn ghost" id="clear-responses">🗑 Clear all responses</button>
+      </div>` : ""}
+    </div>`;
+    const dl = body.querySelector("#dl-results");
+    if (dl) dl.onclick = () => {
+      const cells = {};
+      cells["A1"] = "Submitted at";
+      docState.questions.forEach((q, i) => { cells[colLetters(i + 2) + "1"] = q.text || `Question ${i + 1}`; });
+      docState.responses.forEach((r, ri) => {
+        const row = ri + 2;
+        cells["A" + row] = new Date(r.submitted).toLocaleString();
+        docState.questions.forEach((q, i) => {
+          let v = r.answers[q.id];
+          if (v === undefined) return;
+          if (Array.isArray(v)) v = v.join(", ");
+          cells[colLetters(i + 2) + row] = String(v);
+        });
+      });
+      downloadBytes(buildXlsxBytes(cells), safeFilename(docState.title) + " - results.xlsx");
+    };
+    const clear = body.querySelector("#clear-responses");
+    if (clear) clear.onclick = async () => {
+      if (!confirm(`Delete all ${docState.responses.length} response(s)? This cannot be undone.`)) return;
+      docState.responses = [];
+      await saveNow();
+      renderResults();
+    };
+  };
+
+  /* ---------- view switching ---------- */
+
+  const render = () => {
+    ["fv-build", "fv-preview", "fv-results"].forEach(id => document.getElementById(id).classList.remove("on"));
+    document.getElementById("fv-" + (view === "build" ? "build" : view === "preview" ? "preview" : "results")).classList.add("on");
+    document.getElementById("forminfo").textContent =
+      `${docState.questions.length} question(s) · ${docState.responses.length} response(s)`;
+    if (view === "build") renderBuild();
+    else if (view === "preview") renderPreview();
+    else renderResults();
+    updateStatus();
+  };
+  document.getElementById("fv-build").onclick = () => { view = "build"; render(); };
+  document.getElementById("fv-preview").onclick = () => { view = "preview"; render(); };
+  document.getElementById("fv-results").onclick = () => { view = "results"; render(); };
+
+  document.getElementById("title").addEventListener("input", scheduleSave);
+  document.getElementById("save").addEventListener("click", async () => {
+    await saveNow();
+    const st = { family: "Calibri", size: 11, bold: false, italic: false, underline: false, strike: false, color: "000000" };
+    const blocks = [{ align: "left", runs: [{ text: docState.title, style: { ...st, size: 20, bold: true } }] }];
+    docState.questions.forEach((q, i) => {
+      blocks.push({ align: "left", runs: [{ text: `${i + 1}. ${q.text || "(no question)"}${q.required ? " *" : ""}`, style: { ...st, size: 12, bold: true } }] });
+      if (["choice", "checkbox", "dropdown"].includes(q.type)) {
+        const mark = q.type === "checkbox" ? "☐" : "○";
+        q.options.forEach(o => blocks.push({ align: "left", runs: [{ text: `   ${mark}  ${o}`, style: st }] }));
+        if (!q.options.length) blocks.push({ align: "left", runs: [{ text: "   (no options)", style: { ...st, italic: true } }] });
+      } else if (q.type === "rating") {
+        blocks.push({ align: "left", runs: [{ text: "   ☆  ☆  ☆  ☆  ☆", style: st }] });
+      } else {
+        blocks.push({ align: "left", runs: [{ text: "   ________________________________", style: st }] });
+        if (q.type === "long") blocks.push({ align: "left", runs: [{ text: "   ________________________________", style: st }] });
+      }
+    });
+    if (!docState.questions.length) blocks.push({ align: "left", runs: [{ text: "(no questions yet)", style: { ...st, italic: true } }] });
+    downloadBytes(buildDocxBytes({ blocks }), safeFilename(docState.title) + ".docx");
+  });
+
+  const updateStatus = () => {
+    document.getElementById("status").textContent =
+      `${docState.questions.length} question(s) · ${docState.responses.length} response(s) · changes save automatically` +
+      (mode() === "cloud" ? " to your account" : "");
+  };
+  updateStatusFn = updateStatus;
+  render();
+}
+
 /* ----------------------------- guide view --------------------------- */
 
 function showGuide() {
@@ -1210,7 +1575,7 @@ async function showHome(kind) {
       <div class="preview">${escapeHtml(docPreview(d)) || "<i>Empty</i>"}</div>
       <span class="cash">${meta.emoji}</span>
     </div>`).join("");
-  const newLabel = kind === "doc" ? "＋ New document" : kind === "sheet" ? "＋ New spreadsheet" : "＋ New presentation";
+  const newLabel = kind === "doc" ? "＋ New document" : kind === "sheet" ? "＋ New spreadsheet" : kind === "form" ? "＋ New questionnaire" : "＋ New presentation";
   app.innerHTML = `
     <div class="rich-notes">${meta.notes}</div>
     <div class="home-head">
@@ -1224,6 +1589,7 @@ async function showHome(kind) {
     let doc;
     if (kind === "sheet") doc = { id: uid(), kind: "sheet", title: "Untitled spreadsheet", cells: {}, created: Date.now(), modified: Date.now() };
     else if (kind === "slides") doc = { id: uid(), kind: "slides", title: "Untitled presentation", slides: [{ id: uid(), title: "Slide 1", body: "", bg: "#ffffff", transition: "", elements: [] }], created: Date.now(), modified: Date.now() };
+    else if (kind === "form") doc = { id: uid(), kind: "form", title: "Untitled questionnaire", questions: [], responses: [], created: Date.now(), modified: Date.now() };
     else doc = { id: uid(), kind: "doc", title: "Untitled", tabs: [{ id: uid(), title: "Page 1", html: "<p><br></p>" }], created: Date.now(), modified: Date.now() };
     await persistDoc(doc);
     location.hash = `#/edit/${kind}/${doc.id}`;
@@ -2433,8 +2799,8 @@ async function route() {
   if (!signedIn) { showAuth(); return; }
   topnav.classList.remove("hidden");
   const hash = location.hash || "#/home/doc";
-  const home = hash.match(/^#\/home\/(doc|sheet|slides)$/);
-  const edit = hash.match(/^#\/edit\/(doc|sheet|slides)\/(.+)$/);
+  const home = hash.match(/^#\/home\/(doc|sheet|slides|form)$/);
+  const edit = hash.match(/^#\/edit\/(doc|sheet|slides|form)\/(.+)$/);
   if (home) { showHome(home[1]); return; }
   if (edit) {
     const kind = edit[1], id = edit[2];
@@ -2443,6 +2809,7 @@ async function route() {
     if (!doc) { location.hash = `#/home/${kind}`; return; }
     if (kind === "sheet") showSheetEditor(doc);
     else if (kind === "slides") showSlidesEditor(doc);
+    else if (kind === "form") showFormEditor(doc);
     else showDocEditor(doc);
     return;
   }
