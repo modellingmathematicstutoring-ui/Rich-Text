@@ -227,7 +227,7 @@
   .bldg-cloud.c1 { top: 10%; animation-duration: 48s; }
   .bldg-cloud.c2 { top: 26%; font-size: 30px; animation-duration: 65s; animation-delay: -20s; }
   .bldg-cloud.c3 { top: 6%; font-size: 26px; animation-duration: 80s; animation-delay: -45s; }
-  .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: rise .7s ease both; z-index: 2; }
+  .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: fadein .7s ease both; z-index: 2; }
   .bldg-mail { font-size: 22px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 6px 12px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
   .bldg-mail:hover { transform: scale(1.14); }
   .bldg-waves { position: relative; width: 56px; height: 20px; margin-top: 2px; }
@@ -235,21 +235,23 @@
   .bldg-waves i:nth-child(2) { animation-delay: .35s; width: 30px; height: 15px; }
   .bldg-waves i:nth-child(3) { animation-delay: .7s; width: 48px; height: 22px; }
   .bldg-dish { font-size: 26px; line-height: 1.1; filter: drop-shadow(0 0 8px rgba(159,216,255,.6)); }
-  .bldg-tower { width: min(880px, 94vw); flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #1a202c; border-radius: 8px 8px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 0 14px; animation: rise .8s .1s ease both; z-index: 2; }
+  .bldg-tower { width: min(880px, 94vw); flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #1a202c; border-radius: 8px 8px 0 0; box-shadow: 0 14px 40px rgba(0,0,0,.45), inset 0 0 0 3px #2d3748; padding: 0 14px; animation: fadein .6s ease both; z-index: 2; }
   .bldg-roofbar { position: relative; height: 14px; margin: 0 -14px; background: linear-gradient(#f6d365, #d69e2e); border-radius: 8px 8px 0 0; flex-shrink: 0; }
   .bldg-roofbar::after { content: ""; position: absolute; left: 50%; top: -12px; transform: translateX(-50%); border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 12px solid #d69e2e; }
-  .bldg-floor { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-height: 0; overflow: hidden; justify-content: center; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 7px 0; padding: 12px 18px; cursor: pointer; opacity: 0; animation: rise .55s ease forwards; transition: box-shadow .2s ease, border-color .2s ease; }
-  .bldg-floor:hover { border-color: var(--gold); box-shadow: 0 0 22px rgba(214,158,46,.45); }
-  .bldg-floor.open { cursor: default; }
-  .bldg-floor.open:hover { box-shadow: none; border-color: #2d3748; }
-  .bldg-win { font-size: 30px; width: 54px; height: 54px; display: inline-flex; align-items: center; justify-content: center; background: #3c4a63; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); flex-shrink: 0; }
+  .bldg-floor { display: flex; align-items: center; gap: 14px; flex: 1 1 0; min-height: 0; overflow: hidden; justify-content: center; background: #232b3b; border: 1px solid #2d3748; border-radius: 10px; margin: 7px 0; padding: 12px 18px; cursor: default; opacity: 0; animation: fadein .5s ease forwards; }
+  .bldg-win:hover { transform: scale(1.12); }
+  .bldg-win.zoom { transform: scale(1.35); }
+  .bldg-win { font-size: 30px; width: 58px; height: 58px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #3c4a63; border: 0; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); flex-shrink: 0; cursor: pointer; transition: transform .25s ease; font: inherit; color: inherit; padding: 0; }
+  .fl-tag { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--gold); line-height: 1; }
   .bldg-floor:nth-child(odd) .bldg-win { animation: flicker 4s ease-in-out infinite; }
   .bldg-floor:nth-child(even) .bldg-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
-  .bldg-floor:hover .bldg-win { animation: bob 1s ease-in-out infinite; }
   .fl-win-strip { display: flex; gap: 10px; flex: 1; justify-content: space-evenly; }
-  .mini-win { width: 22px; height: 22px; background: #3c4a63; border-radius: 5px; box-shadow: inset 0 0 6px rgba(255,215,64,.25); flex-shrink: 0; }
-  .bldg-floor:nth-child(odd) .mini-win { animation: flicker 4s ease-in-out infinite; }
-  .bldg-floor:nth-child(even) .mini-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
+  .mini-win { position: relative; width: 24px; height: 26px; background: linear-gradient(#ffe9a8, #f6c945); border: 3px solid #cfd6df; border-radius: 4px; box-shadow: 0 0 10px rgba(255,220,120,.5); flex-shrink: 0; }
+  .mini-win::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a202c, #1a202c) center/2px 100% no-repeat, linear-gradient(#1a202c, #1a202c) center/100% 2px no-repeat; opacity: .55; }
+  .mini-win.dark { background: #3c4a63; box-shadow: none; }
+  .mini-win.dark::before { opacity: .35; }
+  .bldg-floor:nth-child(odd) .mini-win:not(.dark) { animation: glow 4s ease-in-out infinite; }
+  .bldg-floor:nth-child(even) .mini-win:not(.dark) { animation: glow 5.5s 1.2s ease-in-out infinite; }
   .bldg-floor.lobby { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
   .fl-int { width: 100%; height: 100%; overflow: auto; cursor: default; animation: wallfade .6s ease both; }
   .fl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -281,6 +283,14 @@
   .fl-info b { color: #f0f4ff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fl-info span { color: #8fa2c4; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fl-item.fl-archived { opacity: .65; }
+  #tower-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; }
+  .modal-back { position: absolute; inset: 0; background: rgba(10,14,22,.55); backdrop-filter: blur(3px); animation: fadein .25s ease both; }
+  .modal-panel { position: relative; width: min(760px, 94vw); max-height: 82vh; overflow: auto; background: #232b3b; border: 1px solid #3c4a63; border-radius: 14px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: popin .25s ease both; }
+  .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .modal-head b { color: #f0f4ff; font-size: 17px; flex: 1; }
+  .modal-count { color: #8fa2c4; font-size: 13px; }
+  .bldg-win.big { width: 46px; height: 46px; font-size: 24px; cursor: default; }
+  .bldg-win.big:hover { transform: none; }
   .bldg-street { position: relative; width: 100%; height: 128px; flex-shrink: 0; z-index: 2; }
   .bldg-sidewalk { position: absolute; top: 0; left: 0; right: 0; height: 34px; background: #9aa3ad; border-top: 3px solid #7d858e; }
   .bldg-road { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; background: #3b3f46; }
@@ -299,6 +309,10 @@
   @keyframes spinSlow { from { transform: rotate(0); } to { transform: rotate(360deg); } }
   @keyframes wifi { 0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.6); } 40% { opacity: .95; } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(1.15); } }
   @keyframes wallfade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popin { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 6px rgba(255,220,120,.4); } 50% { box-shadow: 0 0 16px rgba(255,220,120,.9); } }
+
   @keyframes runAcross { from { left: -50px; } to { left: 105%; } }
   @keyframes drive { from { left: -8%; } to { left: 108%; } }
   @keyframes driveBack { from { left: 108%; } to { left: -8%; } }
@@ -2943,7 +2957,7 @@ async function createNewDoc(kind) {
 
 function flCards(kind) {
   const items = towerDocs.filter(d => (d.kind || "doc") === kind).sort((a, b) => (b.modified || 0) - (a.modified || 0));
-  if (!items.length) return `<div class="fl-empty">Empty floor — click ＋ New to start one.</div>`;
+  if (!items.length) return `<div class="fl-empty">Nothing here yet — click ＋ New to start one.</div>`;
   return `<div class="fl-cards">` + items.map(d => `
     <div class="fl-card ${d.archived ? "fl-archived" : ""}" data-fl-open="${d.id}">
       <span class="bldg-win">${KIND_META[kind].emoji}</span>
@@ -2965,66 +2979,88 @@ function crewHtml() {
 
 function floorHtml(kind, i) {
   const meta = KIND_META[kind];
-  if (towerOpen === kind) {
-    return `
-      <div class="bldg-floor open" style="animation:none; opacity:1">
-        <div class="fl-int">
-          <div class="fl-head">
-            <span class="bldg-win">${meta.emoji}</span>
-            <b class="fl-title">${meta.title} floor</b>
-            <button class="mini" data-newfloor="${kind}">＋ New</button>
-            <button class="mini" data-closefloor="1">✕ Walls</button>
-          </div>
-          ${crewHtml()}
-          ${flCards(kind)}
-        </div>
-      </div>`;
-  }
+  const wins = `<span class="mini-win"></span><span class="mini-win"></span><span class="mini-win dark"></span><span class="mini-win"></span>`;
   return `
-    <div class="bldg-floor" style="animation-delay:${(0.08 * i).toFixed(2)}s${towerOpen ? "; animation:none; opacity:1" : ""}" data-openfloor="${kind}">
-      <div class="fl-win-strip"><span class="mini-win"></span><span class="mini-win"></span><span class="mini-win"></span></div>
-      <span class="bldg-win">${meta.emoji}</span>
-      <div class="fl-win-strip"><span class="mini-win"></span><span class="mini-win"></span><span class="mini-win"></span></div>
+    <div class="bldg-floor" style="animation-delay:${(0.06 * i).toFixed(2)}s">
+      <div class="fl-win-strip">${wins}</div>
+      <button class="bldg-win" data-openfloor="${kind}" title="${meta.title}">${meta.emoji}<i class="fl-tag">${meta.title}</i></button>
+      <div class="fl-win-strip">${wins}</div>
     </div>`;
 }
 
-function lobbyHtml() {
-  if (towerOpen === "lobby") {
-    const rows = ["doc", "slides", "sheet", "form"].map(k => {
-      const n = towerDocs.filter(d => (d.kind || "doc") === k).length;
-      const m = KIND_META[k];
-      return `
-        <div class="fl-item" data-openfloor="${k}">
-          <span class="bldg-win">${m.emoji}</span>
-          <div class="fl-info"><b>${m.title}</b><span>${n} file(s) on this floor</span></div>
-          <span class="bldg-go">➜ Take the lift</span>
-        </div>`;
-    }).join("");
-    return `
-      <div class="bldg-floor open lobby" style="animation:none; opacity:1">
-        <div class="fl-int">
-          <div class="fl-head">
-            <span class="bldg-win">🛎️</span>
-            <b class="fl-title">Lobby — concierge desk</b>
-            <button class="mini" data-closefloor="1">✕ Walls</button>
-          </div>
-          <div class="fl-lobby-floor">
-            <span class="fl-runner" style="top:6px; animation-duration:9s;">🏃‍♂️</span>
-            <span class="fl-runner" style="top:36px; animation-duration:13s; animation-delay:-4s;">🏃‍♀️</span>
-            <span class="fl-runner" style="top:64px; animation-duration:17s; animation-delay:-8s;">🚶</span>
-            <span class="fl-runner" style="top:90px; animation-duration:11s; animation-delay:-6s;">🏃</span>
-            <span class="fl-desk-rec">🧑‍💼🛎️</span>
-          </div>
-          <div class="lobby-dir">${rows}</div>
-        </div>
-      </div>`;
-  }
+function lobbyFloorHtml(i) {
+  const wins = `<span class="mini-win"></span><span class="mini-win"></span><span class="mini-win dark"></span><span class="mini-win"></span>`;
   return `
-    <div class="bldg-floor lobby" data-openfloor="lobby">
-      <div class="fl-win-strip"><span class="mini-win"></span><span class="mini-win"></span><span class="mini-win"></span></div>
-      <span class="bldg-win">🚪</span>
-      <div class="fl-win-strip"><span class="mini-win"></span><span class="mini-win"></span><span class="mini-win"></span></div>
+    <div class="bldg-floor lobby" style="animation-delay:${(0.06 * i).toFixed(2)}s">
+      <div class="fl-win-strip">${wins}</div>
+      <button class="bldg-win" data-openfloor="lobby" title="Lobby">🚪<i class="fl-tag">Lobby</i></button>
+      <div class="fl-win-strip">${wins}</div>
     </div>`;
+}
+
+function modalHtml(kind) {
+  const meta = KIND_META[kind];
+  const n = towerDocs.filter(d => (d.kind || "doc") === kind).length;
+  return `
+    <div class="modal-back" data-closemodal="1"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <span class="bldg-win big">${meta.emoji}</span>
+        <b>${meta.title}</b>
+        <span class="modal-count">${n} file(s)</span>
+        <button class="mini" data-newfloor="${kind}">＋ New</button>
+        <button class="mini" data-closemodal="1">✕ Close</button>
+      </div>
+      ${crewHtml()}
+      ${flCards(kind)}
+    </div>`;
+}
+
+function renderModal() {
+  const host = document.getElementById("tower-modal");
+  if (!host) return;
+  if (!towerOpen) { host.innerHTML = ""; return; }
+  host.innerHTML = modalHtml(towerOpen);
+  host.querySelectorAll("[data-closemodal]").forEach(el => {
+    el.onclick = () => closeFloorModal();
+  });
+  host.querySelectorAll("[data-newfloor]").forEach(el => {
+    el.onclick = async () => {
+      const doc = await createNewDoc(el.dataset.newfloor);
+      location.hash = `#/edit/${doc.kind}/${doc.id}`;
+    };
+  });
+  host.querySelectorAll("[data-fl-open]").forEach(el => {
+    el.onclick = () => { location.hash = `#/edit/${towerOpen}/${el.dataset.flOpen}`; };
+  });
+  host.querySelectorAll("[data-fl-arch]").forEach(el => {
+    el.onclick = async ev => {
+      ev.stopPropagation();
+      const d = towerDocs.find(x => x.id === el.dataset.flArch);
+      if (!d) return;
+      d.archived = !d.archived;
+      d.modified = Date.now();
+      await persistDoc(d);
+      towerDocs = await loadDocs();
+      renderModal();
+    };
+  });
+  host.querySelectorAll("[data-fl-del]").forEach(el => {
+    el.onclick = async ev => {
+      ev.stopPropagation();
+      if (!confirm("Delete this item permanently?")) return;
+      await removeDoc(el.dataset.flDel);
+      towerDocs = await loadDocs();
+      renderModal();
+    };
+  });
+}
+
+function closeFloorModal() {
+  towerOpen = null;
+  const host = document.getElementById("tower-modal");
+  if (host) host.innerHTML = "";
+  document.querySelectorAll(".bldg-win.zoom").forEach(z => z.classList.remove("zoom"));
 }
 
 function renderTower() {
@@ -3042,46 +3078,16 @@ function renderTower() {
       ${floorHtml("slides", 2)}
       ${floorHtml("sheet", 3)}
       ${floorHtml("form", 4)}
-      ${lobbyHtml()}
+      ${lobbyFloorHtml(5)}
     </div>`;
-
   root.querySelectorAll("[data-openfloor]").forEach(el => {
-    el.onclick = () => { towerOpen = el.dataset.openfloor; renderTower(); };
-  });
-  root.querySelectorAll("[data-closefloor]").forEach(el => {
-    el.onclick = () => { towerOpen = null; renderTower(); };
+    el.onclick = () => {
+      towerOpen = el.dataset.openfloor;
+      el.classList.add("zoom");
+      renderModal();
+    };
   });
   root.querySelector("[data-gomail]").onclick = () => { location.hash = "#/mail"; };
-  root.querySelectorAll("[data-newfloor]").forEach(el => {
-    el.onclick = async () => {
-      const doc = await createNewDoc(el.dataset.newfloor);
-      location.hash = `#/edit/${doc.kind}/${doc.id}`;
-    };
-  });
-  root.querySelectorAll("[data-fl-open]").forEach(el => {
-    el.onclick = () => { location.hash = `#/edit/${towerOpen}/${el.dataset.flOpen}`; };
-  });
-  root.querySelectorAll("[data-fl-arch]").forEach(el => {
-    el.onclick = async ev => {
-      ev.stopPropagation();
-      const d = towerDocs.find(x => x.id === el.dataset.flArch);
-      if (!d) return;
-      d.archived = !d.archived;
-      d.modified = Date.now();
-      await persistDoc(d);
-      towerDocs = await loadDocs();
-      renderTower();
-    };
-  });
-  root.querySelectorAll("[data-fl-del]").forEach(el => {
-    el.onclick = async ev => {
-      ev.stopPropagation();
-      if (!confirm("Delete this item permanently?")) return;
-      await removeDoc(el.dataset.flDel);
-      towerDocs = await loadDocs();
-      renderTower();
-    };
-  });
 }
 
 async function showBuilding() {
@@ -3096,8 +3102,9 @@ async function showBuilding() {
       <div class="bldg-cloud c2">☁️</div>
       <div class="bldg-cloud c3">☁️</div>
       <h1 class="bldg-title">🏙️ Rich Office Tower</h1>
-      <p class="bldg-sub">Click a floor — the walls fade and you're inside.</p>
+      <p class="bldg-sub">Click an icon to open that floor.</p>
       <div id="bldg-root" style="flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center;"><div class="bldg-loading">Opening the tower…</div></div>
+      <div id="tower-modal"></div>
       <div class="bldg-street">
         <div class="bldg-sidewalk">
           <span class="bldg-tree" style="left:6%">🌳</span>
@@ -3119,6 +3126,7 @@ async function showBuilding() {
       <button class="btn ghost bldg-back" id="bldg-back">← Back to my documents</button>
     </div>`;
   document.getElementById("bldg-back").onclick = () => { location.hash = "#/home/doc"; };
+  document.onkeydown = e => { if (e.key === "Escape") closeFloorModal(); };
   try {
     towerDocs = await loadDocs();
   } catch (e) {
