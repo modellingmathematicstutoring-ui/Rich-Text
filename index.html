@@ -334,6 +334,14 @@
   .bldg-tree::before { content: "🎁"; position: absolute; bottom: -3px; right: -11px; font-size: 13px; }
   .bldg-tree::after { content: "⭐"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); font-size: 11px; animation: twinkle 1.5s ease-in-out infinite; }
   @keyframes treeGlow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(120,220,140,.35)); } 50% { filter: drop-shadow(0 0 14px rgba(120,220,140,.7)); } }
+  .bldg-busstop { position: absolute; left: 45.5%; bottom: 94px; display: flex; flex-direction: column; align-items: center; z-index: 3; }
+  .bb-sign { width: 24px; height: 24px; background: #1f6fd0; border: 2px solid #fff; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .bb-pole { width: 3px; height: 34px; background: #555c66; }
+  .bldg-shelter { position: absolute; left: 48.5%; bottom: 94px; width: 74px; height: 26px; background: linear-gradient(180deg, rgba(200,232,252,.4), rgba(110,160,215,.22)); border: 2px solid #2f3a4a; border-bottom: 0; border-radius: 6px 6px 0 0; z-index: 2; }
+  .bldg-shelter::before { content: ""; position: absolute; top: -6px; left: -4px; right: -4px; height: 6px; background: #2f3a4a; border-radius: 3px; }
+  .bldg-shelter::after { content: "🧍"; position: absolute; bottom: 0; left: 9px; font-size: 15px; }
+  @keyframes driveStop { 0% { left: -8%; } 40% { left: 44%; } 44% { left: 47%; } 58% { left: 47%; } 62% { left: 50%; } 100% { left: 108%; } }
+  @keyframes driveBackStop { 0% { left: 108%; } 40% { left: 50%; } 44% { left: 47%; } 58% { left: 47%; } 62% { left: 44%; } 100% { left: -8%; } }
   .xmas-banner, .nye-banner { position: absolute; top: 36px; width: 96px; display: flex; flex-direction: column; align-items: center; z-index: 3; pointer-events: none; transform-origin: top center; animation: sway 5s ease-in-out infinite; }
   .xmas-banner { left: 10px; }
   .nye-banner { right: 10px; animation-delay: 1.4s; }
@@ -3342,6 +3350,8 @@ async function showBuilding() {
       <div id="bldg-root" style="flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center;"><div class="bldg-loading">Opening the tower…</div></div>
       <div id="tower-modal"></div>
       <div class="bldg-street">
+        <div class="bldg-shelter"></div>
+        <div class="bldg-busstop"><span class="bb-sign">🚌</span><span class="bb-pole"></span></div>
         <div class="bldg-sidewalk">
           <span class="bldg-tree" style="left:6%">🎄</span>
           <span class="bldg-tree" style="left:30%">🎄</span>
@@ -3355,7 +3365,8 @@ async function showBuilding() {
           <span class="bldg-car" style="bottom:8px; animation-duration:11s;">🚗</span>
           <span class="bldg-car" style="bottom:8px; animation-duration:9s; animation-delay:-5s;">🚙</span>
           <span class="bldg-car flip" style="bottom:34px; animation-duration:14s; animation-delay:-6s;">🚕</span>
-          <span class="bldg-car flip" style="bottom:34px; animation-duration:17s; animation-delay:-11s;">🚌</span>
+          <span class="bldg-car flip" style="bottom:34px; animation-duration:28s; animation-delay:-9s; animation-name:driveBackStop;">🚌</span>
+          <span class="bldg-car" style="bottom:8px; animation-duration:26s; animation-delay:-13s; animation-name:driveStop;">🚌</span>
         </div>
         <div class="bldg-lane"></div>
       </div>
