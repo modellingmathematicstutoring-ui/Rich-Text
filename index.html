@@ -281,7 +281,7 @@
   .fl-card.fl-archived { opacity: .65; }
   .fl-empty { color: #8fa2c4; font-size: 13px; font-style: italic; padding: 8px 2px; }
   .fl-lobby-floor { position: relative; height: 130px; background: #2a3446; border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
-  .fl-runner { position: absolute; font-size: 22px; left: -50px; animation: runAcross linear infinite; }
+  .fl-runner { position: absolute; font-size: 22px; left: -50px; animation: runAcross linear infinite; transform: scaleX(-1); }
   .fl-desk-rec { position: absolute; right: 14px; bottom: 8px; font-size: 22px; }
   .lobby-dir { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
   .lobby-dir .fl-item { padding: 7px 10px; }
@@ -318,9 +318,9 @@
   .bldg-sidewalk { position: absolute; top: 0; left: 0; right: 0; height: 34px; background: #9aa3ad; border-top: 3px solid #7d858e; }
   .bldg-road { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; background: #3b3f46; }
   .bldg-lane { position: absolute; top: 76px; left: 0; right: 0; height: 4px; background: repeating-linear-gradient(90deg, #f6d365 0 34px, transparent 34px 66px); }
-  .bldg-car { position: absolute; font-size: 26px; left: -8%; animation: drive linear infinite; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
-  .bldg-car.flip { animation-name: driveBack; transform: scaleX(-1); }
-  .bldg-ped { position: absolute; top: 4px; font-size: 19px; left: -6%; animation: stroll linear infinite; }
+  .bldg-car { position: absolute; font-size: 26px; left: -8%; animation: drive linear infinite; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); transform: scaleX(-1); }
+  .bldg-car.flip { animation-name: driveBack; transform: none; }
+  .bldg-ped { position: absolute; top: 4px; font-size: 19px; left: -6%; animation: stroll linear infinite; transform: scaleX(-1); }
   .bldg-tree { position: absolute; top: 2px; font-size: 22px; }
   .bldg-loading { color: #dbe7ff; padding: 50px 0; }
   .bldg-back { margin: 14px 0 18px; background: rgba(255,255,255,.9); z-index: 2; }
