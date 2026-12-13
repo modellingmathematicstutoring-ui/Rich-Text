@@ -295,6 +295,19 @@
   .modal-count { color: #8fa2c4; font-size: 13px; }
   .bldg-win.big { width: 46px; height: 46px; font-size: 24px; cursor: default; }
   .bldg-win.big:hover { transform: none; }
+  .lobby-panel { background: repeating-linear-gradient(0deg, #4a2f1b 0 26px, #3a2413 26px 29px); border: 6px solid #2a1810; box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 0 0 2px #d69e2e, inset 0 0 40px rgba(0,0,0,.45); }
+  .lobby-panel .modal-head b { color: #f6d365; }
+  .vault-scene { background: linear-gradient(#2a1810, #1f120a); border: 2px solid #6b4423; border-radius: 8px; padding: 12px 10px 0; margin-bottom: 10px; overflow: hidden; }
+  .vault-shelf { display: flex; justify-content: center; gap: 26px; font-size: 26px; padding-bottom: 8px; border-bottom: 5px solid #6b4423; box-shadow: 0 4px 0 #2a1810; }
+  .vault-pile { display: flex; justify-content: center; align-items: flex-end; gap: 20px; flex-wrap: wrap; font-size: 32px; padding: 12px 0 14px; }
+  .vault-pile > span { animation: bob 3s ease-in-out infinite; }
+  .gold-stack { display: flex; flex-direction: column-reverse; align-items: center; gap: 3px; animation: bob 3.4s ease-in-out infinite; }
+  .gold-bar { width: 36px; height: 11px; background: linear-gradient(#ffe084, #c9931a); border: 1px solid #8a5f0a; border-radius: 2px 2px 4px 4px; box-shadow: 0 0 8px rgba(255,215,64,.45); }
+  .vault-coins { font-size: 24px; letter-spacing: -4px; }
+  .lobby-dir .fl-item { background: rgba(246,211,101,.12); border: 1px solid #6b4423; }
+  .lobby-dir .fl-item:hover { background: rgba(246,211,101,.2); }
+  .lobby-dir .fl-item .bldg-win { background: #2a1810; }
+  .lobby-dir .bldg-go { color: #f6d365; font-weight: 700; font-size: 12px; }
   .bldg-street { position: relative; width: 100%; height: 128px; flex-shrink: 0; z-index: 2; }
   .bldg-sidewalk { position: absolute; top: 0; left: 0; right: 0; height: 34px; background: #9aa3ad; border-top: 3px solid #7d858e; }
   .bldg-road { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; background: #3b3f46; }
@@ -3004,6 +3017,40 @@ function lobbyFloorHtml(i) {
     </div>`;
 }
 
+function lobbyModalHtml() {
+  const rows = ["doc", "slides", "sheet", "form"].map(k => {
+    const n = towerDocs.filter(d => (d.kind || "doc") === k).length;
+    const m = KIND_META[k];
+    return `
+      <div class="fl-item" data-openfloor="${k}">
+        <span class="bldg-win">${m.emoji}</span>
+        <div class="fl-info"><b>${m.title}</b><span>${n} file(s) on this floor</span></div>
+        <span class="bldg-go">➜ Take the lift</span>
+      </div>`;
+  }).join("");
+  return `
+    <div class="modal-back" data-closemodal="1"></div>
+    <div class="modal-panel lobby-panel">
+      <div class="modal-head">
+        <span class="bldg-win big">🚪</span>
+        <b>The Lobby — Old Vault</b>
+        <button class="mini" data-closemodal="1">✕ Close</button>
+      </div>
+      <div class="vault-scene">
+        <div class="vault-shelf"><span>🖼️</span><span>🏺</span><span>💎</span><span>🕰️</span><span>👑</span></div>
+        <div class="vault-pile">
+          <div class="gold-stack"><i class="gold-bar"></i><i class="gold-bar"></i><i class="gold-bar"></i></div>
+          <span>💰</span>
+          <span class="vault-coins">🪙🪙🪙</span>
+          <span>💰</span>
+          <div class="gold-stack"><i class="gold-bar"></i><i class="gold-bar"></i><i class="gold-bar"></i></div>
+          <span>💎</span>
+        </div>
+      </div>
+      <div class="lobby-dir">${rows}</div>
+    </div>`;
+}
+
 function modalHtml(kind) {
   const meta = KIND_META[kind];
   const n = towerDocs.filter(d => (d.kind || "doc") === kind).length;
@@ -3026,9 +3073,16 @@ function renderModal() {
   const host = document.getElementById("tower-modal");
   if (!host) return;
   if (!towerOpen) { host.innerHTML = ""; return; }
-  host.innerHTML = modalHtml(towerOpen);
+  host.innerHTML = towerOpen === "lobby" ? lobbyModalHtml() : modalHtml(towerOpen);
   host.querySelectorAll("[data-closemodal]").forEach(el => {
     el.onclick = () => closeFloorModal();
+  });
+  host.querySelectorAll("[data-openfloor]").forEach(el => {
+    el.onclick = () => {
+      document.querySelectorAll(".bldg-win.zoom").forEach(z => z.classList.remove("zoom"));
+      towerOpen = el.dataset.openfloor;
+      renderModal();
+    };
   });
   host.querySelectorAll("[data-newfloor]").forEach(el => {
     el.onclick = async () => {
