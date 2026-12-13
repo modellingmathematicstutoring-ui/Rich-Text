@@ -1,0 +1,16 @@
+{
+  "name": "Rich Office",
+  "short_name": "Rich Office",
+  "description": "Documents, spreadsheets, presentations, questionnaires and mail — in one golden suite.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a202c",
+  "theme_color": "#1a202c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

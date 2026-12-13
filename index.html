@@ -231,6 +231,13 @@
   .slide-thumb.dragover { border-color: var(--gold); border-style: dashed; }
   .slide-thumb .chip { width: 11px; height: 11px; border-radius: 3px; border: 1px solid #cbd2d9; display: inline-block; vertical-align: -1px; }
 </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1a202c">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rich Office">
 </head>
 <body>
 <header class="top" id="topbar">
@@ -1617,10 +1624,19 @@ async function showHome(kind) {
     <div class="home-head">
       <h2>Your ${meta.title.toLowerCase()}</h2>
       ${kind === "doc" ? '<input type="file" id="import-file" accept=".docx" class="hidden"><button class="btn ghost" id="import-btn">⬆ Import .docx</button>' : ""}
+      <button class="btn ghost" id="app-btn" title="Install Rich Office like a real app">📲 Get the app</button>
       <button class="btn gold" id="new-btn">${newLabel}</button>
     </div>
     <div class="cards">${cards}</div>
     ${docs.length ? "" : `<div class="empty">${meta.empty}</div>`}`;
+  document.getElementById("app-btn").onclick = () => {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      deferredInstall.userChoice.finally(() => { deferredInstall = null; });
+      return;
+    }
+    showAppModal();
+  };
   document.getElementById("new-btn").onclick = async () => {
     let doc;
     if (kind === "sheet") doc = { id: uid(), kind: "sheet", title: "Untitled spreadsheet", cells: {}, created: Date.now(), modified: Date.now() };
@@ -3113,6 +3129,47 @@ async function route() {
 }
 
 window.addEventListener("hashchange", route);
+
+/* --------------------------- app install ---------------------------- */
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstall = e;
+});
+window.addEventListener("appinstalled", () => { deferredInstall = null; });
+
+function showAppModal() {
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const overlay = document.createElement("div");
+  overlay.id = "presentOverlay";
+  overlay.style.background = "rgba(0,0,0,.65)";
+  overlay.style.zIndex = "1000";
+  overlay.innerHTML = `
+    <div class="guide" style="max-width:560px; position:relative;">
+      <button class="btn ghost" id="appmodal-close" style="position:absolute; top:14px; right:14px;">✕</button>
+      <h1>📲 Get the Rich Office app</h1>
+      ${standalone ? '<p>You are already using the installed app. 🎉</p>' : `
+      <p>Rich Office installs like a real app — its own icon and window, and it works even when your internet drops. No app store needed; your browser does the installing.</p>
+      <h2>💻 Windows or Mac</h2>
+      <ul>
+        <li><b>Chrome or Edge:</b> click the address bar, then the <b>install icon</b> ⊕ on its right — or open the ⋮ menu and choose <b>Install Rich Office</b>.</li>
+        <li><b>Safari (Mac):</b> open this site in Safari, then <b>File → Add to Dock</b>.</li>
+      </ul>
+      <h2>🤖 Android</h2>
+      <ul><li>In Chrome: tap the <b>⋮ menu</b> → <b>Add to Home screen</b> (or <b>Install app</b>), then confirm.</li></ul>
+      <h2>🍎 iPhone / iPad</h2>
+      <ul><li>In <b>Safari</b>: tap the <b>Share</b> button ⬆ → scroll down → <b>Add to Home Screen</b> → <b>Add</b>.</li></ul>
+      <p class="hint">Your documents, spreadsheets and mail all stay in your account exactly as on the website.</p>`}
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#appmodal-close").onclick = () => overlay.remove();
+  overlay.addEventListener("click", e => { if (e.target === overlay) overlay.remove(); });
+}
 
 if (!CLOUD_ENABLED) route();
 </script>
