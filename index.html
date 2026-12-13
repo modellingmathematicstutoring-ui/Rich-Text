@@ -1352,6 +1352,46 @@ function showDocEditor(docData) {
     scheduleSave();
   });
 
+  const placeCaret = (x, y) => {
+    let range = null;
+    if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(x, y);
+    else if (document.caretPositionFromPoint) {
+      const p = document.caretPositionFromPoint(x, y);
+      if (p) { range = document.createRange(); range.setStart(p.offsetNode, p.offset); }
+    }
+    editor.focus();
+    if (range) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range); }
+  };
+  const insertImgHtml = html => {
+    document.execCommand("insertHTML", false, html);
+    scheduleSave();
+    updateStatus();
+  };
+  editor.addEventListener("dragover", e => {
+    const types = [...((e.dataTransfer && e.dataTransfer.types) || [])];
+    if (types.includes("Files") || types.includes("text/html") || types.includes("text/uri-list")) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+    }
+  });
+  editor.addEventListener("drop", async e => {
+    const info = dropImageSource(e);
+    if (!info) return;
+    e.preventDefault();
+    placeCaret(e.clientX, e.clientY);
+    if (info.kind === "file") {
+      const dataUrl = await new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.onerror = rej;
+        fr.readAsDataURL(info.file);
+      });
+      insertImgHtml(`<img src="${dataUrl}" style="max-width:100%;">`);
+    } else {
+      insertImgHtml(`<img src="${escapeHtml(info.src)}" style="max-width:100%;">`);
+    }
+  });
+
   const saveNow = async () => {
     const cur = docState.tabs.find(t => t.id === activeTabId);
     if (cur) cur.html = editor.innerHTML;
@@ -1463,6 +1503,18 @@ function showDocEditor(docData) {
   updateStatusFn = updateStatus;
   updateStatus();
   editor.focus();
+}
+
+function dropImageSource(e) {
+  const dt = e.dataTransfer;
+  if (!dt) return null;
+  const files = [...(dt.files || [])].filter(f => f.type.startsWith("image/"));
+  if (files.length) return { kind: "file", file: files[0] };
+  const m = /<img[^>]+src="([^"]+)"/i.exec(dt.getData("text/html") || "");
+  if (m) return { kind: "src", src: m[1] };
+  const u = (dt.getData("text/uri-list") || "").split("\n")[0] || "";
+  if (/^https?:\/\/\S+\.(png|jpe?g|gif|webp|svg|bmp)(\?\S*)?$/i.test(u)) return { kind: "src", src: u };
+  return null;
 }
 
 /* editor DOM -> model (for .docx export) */
@@ -2125,9 +2177,9 @@ function showSlidesEditor(docData) {
 
   const imgside = document.getElementById("imgside");
   document.getElementById("open-images").onclick = () => imgside.classList.toggle("hidden");
-  const addImageEl = (src, data) => {
+  const addImageEl = (src, data, x, y) => {
     const s = currentSlide();
-    const el = { id: uid(), type: "image", x: 200, y: 120, w: 400, h: 260, src: src || "", data: data || "" };
+    const el = { id: uid(), type: "image", x: x === undefined ? 200 : x, y: y === undefined ? 120 : y, w: 400, h: 260, src: src || "", data: data || "" };
     s.elements.push(el);
     renderCanvas();
     selectEl(el.id);
@@ -2147,27 +2199,60 @@ function showSlidesEditor(docData) {
   document.getElementById("img-url").addEventListener("keydown", e => {
     if (e.key === "Enter") document.getElementById("img-add").click();
   });
-  document.getElementById("img-file").onchange = e => {
+  const compressToJpeg = dataUrl => new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      let w = img.width, h = img.height;
+      if (w > max || h > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      res(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+  document.getElementById("img-file").onchange = async e => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const max = 900;
-        let w = img.width, h = img.height;
-        if (w > max || h > max) { const k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
-        const c = document.createElement("canvas");
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        const data = c.toDataURL("image/jpeg", 0.82);
-        addImageEl(data, data);
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+    const dataUrl = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = rej;
+      fr.readAsDataURL(file);
+    });
+    const data = await compressToJpeg(dataUrl);
+    addImageEl(data, data);
     e.target.value = "";
   };
+
+  const dropTypes = e => [...((e.dataTransfer && e.dataTransfer.types) || [])]
+    .some(t => t === "Files" || t === "text/html" || t === "text/uri-list");
+  canvas.addEventListener("dragover", e => {
+    if (dropTypes(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }
+  });
+  canvas.addEventListener("drop", async e => {
+    const info = dropImageSource(e);
+    if (!info) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(760, Math.round(e.clientX - rect.left - 200)));
+    const y = Math.max(0, Math.min(420, Math.round(e.clientY - rect.top - 130)));
+    if (info.kind === "file") {
+      const dataUrl = await new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.onerror = rej;
+        fr.readAsDataURL(info.file);
+      });
+      const data = await compressToJpeg(dataUrl);
+      addImageEl(data, data, x, y);
+    } else {
+      addImageEl(info.src, "", x, y);
+    }
+  });
 
   /* ---------- present mode ---------- */
 
