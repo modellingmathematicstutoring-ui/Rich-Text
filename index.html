@@ -232,6 +232,12 @@
   .bldg-plane.p2 { top: 4%; font-size: 24px; animation-duration: 38s; animation-delay: -17s; }
 
   .bldg-antenna { display: flex; flex-direction: column; align-items: center; margin-top: 56px; animation: fadein .7s ease both; z-index: 2; position: relative; width: 300px; }
+  .bldg-billboard { display: flex; flex-direction: column; align-items: center; pointer-events: none; animation: fadein .7s ease both; }
+  .bb-screen { background: #10141c; border: 3px solid #d69e2e; border-radius: 8px; padding: 7px 16px; text-align: center; box-shadow: 0 0 16px rgba(246,211,101,.4), inset 0 0 12px rgba(0,0,0,.6); min-width: 190px; }
+  .bb-title { display: block; color: #f6d365; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 0 6px rgba(246,211,101,.7); }
+  .bb-time { display: block; color: #7de08a; font-family: "Courier New", monospace; font-size: 16px; font-weight: 700; text-shadow: 0 0 8px rgba(125,224,138,.8); margin-top: 2px; }
+  .bb-legs { display: flex; gap: 30px; }
+  .bb-legs i { width: 4px; height: 12px; background: #3a4656; }
   .bldg-mail { font-size: 22px; border: 2px solid #f6d365; background: #1a202c; border-radius: 12px; padding: 6px 12px; cursor: pointer; box-shadow: 0 0 16px rgba(246,211,101,.55); transition: transform .15s ease; }
   .bldg-mail:hover { transform: scale(1.14); }
   .bldg-waves { position: relative; width: 56px; height: 20px; margin-top: 2px; }
@@ -3180,6 +3186,10 @@ function renderTower() {
   if (!root) return;
   root.innerHTML = `
     <div class="bldg-antenna">
+      <div class="bldg-billboard">
+        <div class="bb-screen" id="bb-screen"></div>
+        <div class="bb-legs"><i></i><i></i></div>
+      </div>
       <button class="bldg-mail" data-gomail title="Open Rich Mail">✉️</button>
       <div class="bldg-waves"><i></i><i></i><i></i></div>
       <div class="bldg-dish">📡</div>
@@ -3292,6 +3302,24 @@ function applyFestive() {
 }
 applyFestive();
 setInterval(applyFestive, 60000);
+function updateBillboard() {
+  const el = document.getElementById("bb-screen");
+  if (!el) return;
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Australia/Sydney", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+  const get = t => Number(parts.find(p => p.type === t).value);
+  const y = get("year"), m = get("month"), d = get("day");
+  const md = m * 100 + d;
+  let label, target;
+  if (md < 1225) { label = "🎄 CHRISTMAS IN"; target = Date.UTC(y, 11, 25) - 11 * 3600000; }
+  else { label = "🎆 NEW YEAR IN"; target = Date.UTC(y + 1, 0, 1) - 11 * 3600000; }
+  let ms = target - Date.now();
+  if (ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const dd = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+  el.innerHTML = `<span class="bb-title">${label}</span><span class="bb-time">${dd}d ${String(hh).padStart(2, "0")}h ${String(mm).padStart(2, "0")}m ${String(ss).padStart(2, "0")}s</span>`;
+}
+updateBillboard();
+setInterval(updateBillboard, 1000);
 
 async function showBuilding() {
   whoami.textContent = accountLabel();
