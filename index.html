@@ -239,10 +239,10 @@
   .bldg-waves i:nth-child(2) { animation-delay: .35s; width: 30px; height: 15px; }
   .bldg-waves i:nth-child(3) { animation-delay: .7s; width: 48px; height: 22px; }
   .bldg-dish { font-size: 26px; line-height: 1.1; filter: drop-shadow(0 0 8px rgba(159,216,255,.6)); }
-  .bldg-tower { width: min(880px, 94vw); flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(90deg, #8f8676 0, #cfc5b0 12%, #d9d0bc 50%, #cfc5b0 88%, #8f8676 100%); border-radius: 4px 4px 0 0; box-shadow: 0 18px 50px rgba(0,0,0,.5); padding: 0 18px; animation: fadein .6s ease both; z-index: 2; border-left: 4px solid #6e6759; border-right: 4px solid #6e6759; }
-  .bldg-roofbar { position: relative; height: 18px; margin: 0 -22px; background: linear-gradient(#efe6d2, #b3a892); border-radius: 3px 3px 0 0; flex-shrink: 0; box-shadow: 0 3px 0 #8f8676; }
+  .bldg-tower { width: min(880px, 94vw); flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: repeating-linear-gradient(90deg, rgba(18,26,38,.5) 0 2px, transparent 2px 46px), repeating-linear-gradient(0deg, rgba(18,26,38,.3) 0 2px, transparent 2px 58px), linear-gradient(90deg, #1f2732 0, #42566e 9%, #8fb4d8 50%, #42566e 91%, #1f2732 100%); border-radius: 4px 4px 0 0; box-shadow: 0 18px 50px rgba(0,0,0,.5); padding: 0 18px; animation: fadein .6s ease both; z-index: 2; border-left: 5px solid #1a2029; border-right: 5px solid #1a2029; }
+  .bldg-roofbar { position: relative; height: 16px; margin: 0 -23px; background: linear-gradient(#3a4656, #232b36); border-radius: 3px 3px 0 0; flex-shrink: 0; box-shadow: 0 3px 0 #1a2029; }
   .bldg-roofbar::after { content: ""; position: absolute; left: 50%; top: -12px; transform: translateX(-50%); border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 12px solid #d69e2e; }
-  .bldg-floor { display: flex; align-items: center; gap: 16px; flex: 1 1 0; min-height: 0; overflow: hidden; justify-content: center; background: transparent; border: 0; border-bottom: 6px solid #9a8f79; border-radius: 0; margin: 0; padding: 10px 12px; cursor: default; opacity: 0; animation: fadein .5s ease forwards; }
+  .bldg-floor { display: flex; align-items: center; gap: 16px; flex: 1 1 0; min-height: 0; overflow: hidden; justify-content: center; background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.01)); border: 0; border-bottom: 5px solid #1a2029; border-radius: 0; margin: 0; padding: 10px 12px; cursor: default; opacity: 0; animation: fadein .5s ease forwards; }
   .bldg-win:hover { transform: scale(1.12); }
   .bldg-win.zoom { transform: scale(1.35); }
   .bldg-win { font-size: 30px; width: 58px; height: 58px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #3c4a63; border: 0; border-radius: 9px; box-shadow: inset 0 0 10px rgba(255,215,64,.25); flex-shrink: 0; cursor: pointer; transition: transform .25s ease; font: inherit; color: inherit; padding: 0; }
@@ -250,18 +250,21 @@
   .bldg-floor:nth-child(odd) .bldg-win { animation: flicker 4s ease-in-out infinite; }
   .bldg-floor:nth-child(even) .bldg-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
   .fl-win-strip { display: flex; gap: 10px; flex: 1; justify-content: space-evenly; }
-  .mini-win { position: relative; width: 26px; height: 34px; background: linear-gradient(160deg, #d9f0ff 0%, #9fd0f5 40%, #4d9fe0 100%); border: 3px solid #f0ece1; border-bottom-width: 6px; border-radius: 3px; box-shadow: 0 0 10px rgba(120,190,255,.55), inset 0 -8px 12px rgba(255,255,255,.35); flex-shrink: 0; }
+  .mini-win { position: relative; width: 30px; height: 30px; background: linear-gradient(150deg, #e8f6ff 0%, #a8d4f2 35%, #5aa9e6 100%); border: 2px solid #1a2029; border-radius: 2px; box-shadow: 0 0 10px rgba(120,190,255,.55), inset 0 6px 10px rgba(255,255,255,.4); flex-shrink: 0; }
   .mini-win::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a202c, #1a202c) center/2px 100% no-repeat, linear-gradient(#1a202c, #1a202c) center/100% 2px no-repeat; opacity: .55; }
   .mini-win.dark { background: #3c4a63; box-shadow: none; }
   .mini-win.dark::before { opacity: .35; }
   .bldg-floor:nth-child(odd) .mini-win:not(.dark) { animation: glow 4s ease-in-out infinite; }
   .bldg-floor:nth-child(even) .mini-win:not(.dark) { animation: glow 5.5s 1.2s ease-in-out infinite; }
-  .bldg-floor.lobby { border-bottom: 0; position: relative; padding-top: 22px; }
-  .bldg-floor.lobby::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; height: 12px; background: repeating-linear-gradient(90deg, #b03a2e 0 18px, #f0ece1 18px 36px); border-radius: 0 0 6px 6px; box-shadow: 0 3px 6px rgba(0,0,0,.35); }
-  .lobby-door { width: 26px; height: 52px; background: linear-gradient(90deg, #4a2f1b 0 46%, #6b4423 46% 54%, #4a2f1b 54%); border: 3px solid #2a1810; border-radius: 4px 4px 0 0; box-shadow: inset 0 0 8px rgba(0,0,0,.5); flex-shrink: 0; position: relative; }
-  .lobby-door::after { content: ""; position: absolute; top: 45%; width: 4px; height: 4px; border-radius: 50%; background: #f6d365; }
-  .lobby-door.l1::after { right: 3px; }
-  .lobby-door.l2::after { left: 3px; }
+  .bldg-floor.lobby { border-bottom: 0; position: relative; padding-top: 20px; background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.03)); }
+  .bldg-floor.lobby::before { content: ""; position: absolute; top: 0; left: 6%; right: 6%; height: 10px; background: linear-gradient(#2f3a4a, #1f2732); border-radius: 0 0 8px 8px; box-shadow: 0 3px 8px rgba(0,0,0,.4), inset 0 -2px 0 #d69e2e; }
+  .rev-door { position: relative; width: 44px; height: 54px; background: linear-gradient(180deg, rgba(200,232,252,.4), rgba(110,160,215,.25)); border: 2px solid #1f2732; border-radius: 22px 22px 3px 3px; overflow: hidden; flex-shrink: 0; }
+  .rev-vanes { position: absolute; inset: 2px; animation: revolve 7s linear infinite; }
+  .rev-vanes i { position: absolute; left: 50%; top: 10%; height: 80%; width: 3px; margin-left: -1.5px; background: linear-gradient(rgba(235,246,255,.95), rgba(150,195,235,.8)); border-radius: 2px; }
+  .rev-vanes i:nth-child(1) { transform: rotate(0deg); }
+  .rev-vanes i:nth-child(2) { transform: rotate(60deg); }
+  .rev-vanes i:nth-child(3) { transform: rotate(120deg); }
+  .rev-door::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #d69e2e; box-shadow: 0 0 6px rgba(246,211,101,.8); }
   .bldg-plaque { text-align: center; font-size: 12px; font-weight: 800; letter-spacing: 4px; color: #f6d365; background: #2a2620; border: 2px solid #d69e2e; border-radius: 4px; padding: 3px 12px; margin: 8px auto 4px; width: max-content; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
   .fl-int { width: 100%; height: 100%; overflow: auto; cursor: default; animation: wallfade .6s ease both; }
   .fl-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -337,6 +340,7 @@
   @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
   @keyframes popin { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
   @keyframes glow { 0%, 100% { box-shadow: 0 0 6px rgba(120,190,255,.4); } 50% { box-shadow: 0 0 16px rgba(120,190,255,.95); } }
+  @keyframes revolve { to { transform: rotate(360deg); } }
 
   @keyframes runAcross { from { left: -50px; } to { left: 105%; } }
   @keyframes drive { from { left: -8%; } to { left: 108%; } }
@@ -3016,9 +3020,9 @@ function floorHtml(kind, i) {
 function lobbyFloorHtml(i) {
   return `
     <div class="bldg-floor lobby" style="animation-delay:${(0.06 * i).toFixed(2)}s">
-      <div class="fl-win-strip"><span class="lobby-door l1"></span></div>
+      <div class="fl-win-strip"><span class="rev-door"><span class="rev-vanes"><i></i><i></i><i></i></span></span></div>
       <button class="bldg-win" data-openfloor="lobby" title="Lobby">🚪<i class="fl-tag">Lobby</i></button>
-      <div class="fl-win-strip"><span class="lobby-door l2"></span></div>
+      <div class="fl-win-strip"><span class="rev-door"><span class="rev-vanes"><i></i><i></i><i></i></span></span></div>
     </div>`;
 }
 
