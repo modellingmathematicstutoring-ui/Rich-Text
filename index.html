@@ -246,7 +246,7 @@
   .bldg-floor:nth-child(odd) .bldg-win { animation: flicker 4s ease-in-out infinite; }
   .bldg-floor:nth-child(even) .bldg-win { animation: flicker 5.5s 1.2s ease-in-out infinite; }
   .fl-win-strip { display: flex; gap: 10px; flex: 1; justify-content: space-evenly; }
-  .mini-win { position: relative; width: 24px; height: 26px; background: linear-gradient(#ffe9a8, #f6c945); border: 3px solid #cfd6df; border-radius: 4px; box-shadow: 0 0 10px rgba(255,220,120,.5); flex-shrink: 0; }
+  .mini-win { position: relative; width: 24px; height: 26px; background: linear-gradient(#bfe3ff, #4d9fe0); border: 3px solid #cfd6df; border-radius: 4px; box-shadow: 0 0 10px rgba(120,190,255,.55); flex-shrink: 0; }
   .mini-win::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a202c, #1a202c) center/2px 100% no-repeat, linear-gradient(#1a202c, #1a202c) center/100% 2px no-repeat; opacity: .55; }
   .mini-win.dark { background: #3c4a63; box-shadow: none; }
   .mini-win.dark::before { opacity: .35; }
@@ -283,9 +283,9 @@
   .fl-info b { color: #f0f4ff; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fl-info span { color: #8fa2c4; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fl-item.fl-archived { opacity: .65; }
-  #tower-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; }
-  .modal-back { position: absolute; inset: 0; background: rgba(10,14,22,.55); backdrop-filter: blur(3px); animation: fadein .25s ease both; }
-  .modal-panel { position: relative; width: min(760px, 94vw); max-height: 82vh; overflow: auto; background: #232b3b; border: 1px solid #3c4a63; border-radius: 14px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: popin .25s ease both; }
+  #tower-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .modal-back { position: absolute; inset: 0; background: rgba(10,14,22,.55); backdrop-filter: blur(3px); animation: fadein .25s ease both; pointer-events: auto; }
+  .modal-panel { position: relative; width: min(760px, 94vw); max-height: 82vh; overflow: auto; background: #232b3b; border: 1px solid #3c4a63; border-radius: 14px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: popin .25s ease both; pointer-events: auto; }
   .modal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .modal-head b { color: #f0f4ff; font-size: 17px; flex: 1; }
   .modal-count { color: #8fa2c4; font-size: 13px; }
@@ -311,7 +311,7 @@
   @keyframes wallfade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
   @keyframes popin { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
-  @keyframes glow { 0%, 100% { box-shadow: 0 0 6px rgba(255,220,120,.4); } 50% { box-shadow: 0 0 16px rgba(255,220,120,.9); } }
+  @keyframes glow { 0%, 100% { box-shadow: 0 0 6px rgba(120,190,255,.4); } 50% { box-shadow: 0 0 16px rgba(120,190,255,.95); } }
 
   @keyframes runAcross { from { left: -50px; } to { left: 105%; } }
   @keyframes drive { from { left: -8%; } to { left: 108%; } }
